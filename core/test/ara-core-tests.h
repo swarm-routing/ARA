@@ -13,6 +13,7 @@
 namespace ara::core::test {
 
 void TestAntRoundtrip(Checker& c);
+void TestAntGoldenBytes(Checker& c);
 void TestAntDecoderFailsClosed(Checker& c);
 void TestAntFuzz(Checker& c);
 void TestFantRelay(Checker& c);

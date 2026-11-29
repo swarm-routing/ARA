@@ -47,6 +47,33 @@ void TestAntRoundtrip(Checker& c) {
     c.check(bback && *bback == bant, "BANT round-trips, extremes included");
 }
 
+// The bytes of wire version 1, as literals (docs/wire-format.md): nothing
+// here is taken from the codec's constants, so a changed field, order, width,
+// endianness, type value or version byte fails until the literal changes too.
+// A change to these bytes is a wire change: bump kAntWireVersion (org rule 3)
+// and docs/wire-format.md with it.
+void TestAntGoldenBytes(Checker& c) {
+    const std::vector<std::uint8_t> fantBytes{0x01, 0x01, 0x04, 0x03, 0x02, 0x01, 0xFE, 0xFF,
+                                              0xFF, 0xFF, 0xD4, 0xC3, 0xB2, 0xA1, 0x07, 0x23};
+    const AntMessage fant{AntType::Forward, 0x01020304, -2, 0xA1B2C3D4u, 7, 35};
+    const std::vector<std::uint8_t> bantBytes{0x01, 0x02, 0x78, 0x56, 0x34, 0x12, 0x09, 0x00,
+                                              0x00, 0x00, 0x01, 0x00, 0x00, 0x80, 0xFF, 0x00};
+    const AntMessage bant{AntType::Backward, 0x12345678, 9, 0x80000001u, 255, 0};
+
+    c.check(kAntWireVersion == 1 && kAntWireSize == 16,
+            "wire version 1 is 16 bytes: a change bumps kAntWireVersion and these literals");
+    std::vector<std::uint8_t> bytes;
+    encodeAnt(fant, bytes);
+    c.check(bytes == fantBytes, "a FANT encodes to the version 1 bytes");
+    bytes.clear();
+    encodeAnt(bant, bytes);
+    c.check(bytes == bantBytes, "a BANT encodes to the version 1 bytes");
+    const auto f = decodeAnt(fantBytes);
+    c.check(f && *f == fant, "the literal FANT bytes decode");
+    const auto b = decodeAnt(bantBytes);
+    c.check(b && *b == bant, "the literal BANT bytes decode");
+}
+
 void TestAntDecoderFailsClosed(Checker& c) {
     std::vector<std::uint8_t> good;
     encodeAnt(AntMessage{AntType::Forward, 1, 2, 3, 4, 5}, good);
