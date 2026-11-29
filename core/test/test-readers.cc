@@ -70,9 +70,8 @@ Run run(const Config& cfg, bool peek) {
         std::vector<NodeAddress> hops;
         std::size_t pending = 0;
         if (peek) {
-            h.router.forEachTrail([&](NodeAddress d, NodeAddress n, double v) {
-                seen.push_back({d, n, v});
-            });
+            h.router.forEachTrail(
+                [&](NodeAddress d, NodeAddress n, double v) { seen.push_back({d, n, v}); });
             for (const NodeAddress d : kDests)
                 hops.push_back(h.router.peekNextHop(d));
             pending = h.router.pendingDiscoveries();
@@ -102,7 +101,8 @@ Run run(const Config& cfg, bool peek) {
             if (seen != got) ++r.mismatches;
             if (pending != h.router.pendingDiscoveries()) ++r.mismatches;
         }
-        note("pending " + std::to_string(step) + " " + std::to_string(h.router.pendingDiscoveries()));
+        note("pending " + std::to_string(step) + " " +
+             std::to_string(h.router.pendingDiscoveries()));
         const AntDecision d = h.router.onTransitData(1, 5);
         note("transit " + std::to_string(step) + " " + std::to_string(static_cast<int>(d.action)) +
              " " + std::to_string(d.nextHop));
@@ -142,7 +142,8 @@ void interleaved(Checker& c, const char* name, const Config& cfg) {
     const Run plain = run(cfg, false);
     const Run seen = run(cfg, true);
     const std::string n = name;
-    c.check(plain.trace.size() > 60 && seen.peeks == 7, n + ": the run did something, peeked at each step");
+    c.check(plain.trace.size() > 60 && seen.peeks == 7,
+            n + ": the run did something, peeked at each step");
     c.check(seen.trace == plain.trace, n + ": the same trace with the readers interleaved");
     c.check(seen.draws == plain.draws, n + ": no random draw of their own");
     c.check(seen.mismatches == 0, n + ": every reader equals what the writing call returned");
@@ -183,7 +184,8 @@ void TestConstReadersValues(Checker& c) {
 
         h.events.advance(expiryTime(cfg) - 0.05);  // ϕ = 1/2 is gone by now, ϕ = 1 is not
         std::vector<Trail> late;
-        r.forEachTrail([&](NodeAddress d, NodeAddress nb, double v) { late.push_back({d, nb, v}); });
+        r.forEachTrail(
+            [&](NodeAddress d, NodeAddress nb, double v) { late.push_back({d, nb, v}); });
         c.check(late.size() == 2 && late[0].neighbor == 6 && late[1].dest == 2,
                 n + "an entry below the threshold now is skipped, though still stored");
         c.check(late.size() == 2 && late[0].value == h.router.pheromone(1, 6) &&
