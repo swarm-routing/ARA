@@ -47,7 +47,8 @@ tools/bench/campaigns/   campaign plans: smoke.yaml (the change-test smoke again
                          ab-2003.yaml (StatisticalPathSelection and FloodBackwardAnts, alone, on the buffer, together, #125, #135, #136;
                          stale mid-dispatch after the pin bump #283, kept as the record), ab-2003-2.yaml (the same design re-registered after it),
                          ab-2003b.yaml (OneRetryOnFailure, PrioritizeAnts and DataAsFant, alone, on the buffer, together, #137, #138, #132; ab-2003-2's default and buf cells reused),
-                         anchor-2003.yaml (the 2003 anchor, #125: ARA 2003 against AODV, [GS03] §5.3's trend, Broch's traffic; reading accepted 2026-11-25; freeze: true)
+                         anchor-2003.yaml (the 2003 anchor, #125: ARA 2003 against AODV, [GS03] §5.3's trend, Broch's traffic; reading accepted 2026-11-25; freeze: true),
+                         minimum-pheromone-ab.yaml (MinimumPheromone off vs on at a197dbc, smoke.yaml's families, #335)
 ```
 
 ## Build & verify
