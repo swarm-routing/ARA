@@ -95,6 +95,14 @@ TypeId RoutingProtocol::GetTypeId() {
                               BooleanValue(d.lazyDecay),
                               MakeBooleanAccessor(&RoutingProtocol::m_lazyDecay),
                               MakeBooleanChecker())
+                .AddAttribute("MinimumPheromone",
+                              "Evaporation holds a trail at ExpiryThreshold instead of dropping "
+                              "it below it, so an unvisited trail stays until a route failure "
+                              "removes it (core Config minimumPheromone, [GS03] 4.4, #335; off: "
+                              "dropped, as [G02] 3.4).",
+                              BooleanValue(d.minimumPheromone),
+                              MakeBooleanAccessor(&RoutingProtocol::m_minimumPheromone),
+                              MakeBooleanChecker())
                 .AddAttribute("EvaporationRate",
                               "Evaporation rate q of eq. 2, phi := (1 - q) phi per "
                               "EvaporationPeriod, in (0, 1] (core Config evaporationRate).",
@@ -184,7 +192,8 @@ RoutingProtocol::RoutingProtocol()
       m_statistical(core::Config{}.statisticalPathSelection),
       m_floodBants(core::Config{}.floodBackwardAnts), m_oneRetry(core::Config{}.oneRetryOnFailure),
       m_prioritizeAnts(false), m_dataAsFant(core::Config{}.dataAsFant),
-      m_lazyDecay(core::Config{}.lazyDecay), m_evaporationRate(core::Config{}.evaporationRate),
+      m_lazyDecay(core::Config{}.lazyDecay), m_minimumPheromone(core::Config{}.minimumPheromone),
+      m_evaporationRate(core::Config{}.evaporationRate),
       m_evaporationPeriod(core::Config{}.evaporationPeriod), m_deposit(core::Config{}.deposit),
       m_expiryThreshold(core::Config{}.expiryThreshold), m_antTtl(core::Config{}.antTtl),
       m_relayJitterMax(core::Config{}.relayJitterMax),
@@ -222,6 +231,7 @@ void RoutingProtocol::DoInitialize() {
     config.oneRetryOnFailure = m_oneRetry;
     config.dataAsFant = m_dataAsFant;
     config.lazyDecay = m_lazyDecay;
+    config.minimumPheromone = m_minimumPheromone;
     m_router = std::make_unique<core::Router>(
         self, config, m_clock, Rng(), Timers(), [this](const core::AntDecision& d) {
             if (d.message) {

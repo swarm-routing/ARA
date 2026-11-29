@@ -38,6 +38,7 @@
 #include "swarm-route-decision.h"
 #include "swarm-selection.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
@@ -264,6 +265,8 @@ private:
     /// lazyDecay: ages `dest`'s row from its timestamp to now, dropping the
     /// entries below expiryThreshold as age() does.
     void ageRow(NodeAddress dest);
+    /// minimumPheromone (#335): an aged value, held at expiryThreshold.
+    double floored(double value) const { return std::max(value, config_.expiryThreshold); }
     /// lazyDecay, on a full table: ages every row to now. True when that
     /// freed a slot, so a refused write may be retried.
     bool reclaim();
