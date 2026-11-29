@@ -818,6 +818,9 @@ private:
         BooleanValue minimumPheromone;
         p->GetAttribute("MinimumPheromone", minimumPheromone);
         NS_TEST_EXPECT_MSG_EQ(minimumPheromone.Get(), c.minimumPheromone, "MinimumPheromone");
+        BooleanValue deterministicMath;
+        p->GetAttribute("DeterministicMath", deterministicMath);
+        NS_TEST_EXPECT_MSG_EQ(deterministicMath.Get(), c.deterministicMath, "DeterministicMath");
     }
 };
 

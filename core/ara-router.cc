@@ -102,8 +102,7 @@ Router::Router(NodeAddress self, const Config& config, swarm::core::IClock& cloc
 void Router::age() {
     const Time now = clock_.now();
     if (!(now > lastAged_)) return;
-    const double retain = swarm::core::evaporationFactor(
-        1.0 - config_.evaporationRate, now - lastAged_, config_.evaporationPeriod);
+    const double retain = evaporation(now - lastAged_);
     if (config_.minimumPheromone) {
         // Fidelity "A trail decays to zero" with the 2003 minimum (#335):
         // nothing is removed, so the observer has nothing to hear.
@@ -163,8 +162,7 @@ void Router::ageRow(NodeAddress dest) {
     const Time now = clock_.now();
     const auto [it, fresh] = rowAged_.try_emplace(dest, now);
     if (fresh || !(now > it->second)) return;
-    const double retain = swarm::core::evaporationFactor(
-        1.0 - config_.evaporationRate, now - it->second, config_.evaporationPeriod);
+    const double retain = evaporation(now - it->second);
     it->second = now;
     if (!(retain >= 0.0 && retain <= 1.0)) return;  // as evaporate(): nothing changes
     rowScratch_.assign(row.begin(), row.end());
@@ -296,7 +294,9 @@ NodeAddress Router::bestHop(NodeAddress dest) const {
 // rouletteSelect, and only when two or more trails remain (org rule 5).
 NodeAddress Router::dataHop(NodeAddress dest, NodeAddress prev) {
     if (!config_.statisticalPathSelection) return bestHop(dest);
-    const auto weights = swarm::core::selectionWeights(table_, dest, 1.0, weights_, prev);
+    const auto weights = config_.deterministicMath
+                             ? swarm::core::det::selectionWeights(table_, dest, 1.0, weights_, prev)
+                             : swarm::core::selectionWeights(table_, dest, 1.0, weights_, prev);
     if (weights.empty()) return kInvalidAddress;
     if (weights.size() == 1) return weights.front().node;
     return swarm::core::rouletteSelect(weights, rng_);
@@ -338,6 +338,15 @@ double Router::pheromone(NodeAddress dest, NodeAddress neighbor) {
     return table_.get(dest, neighbor);
 }
 
+// eq. 2's factor for `elapsed`: swarm-core's libm-based evaporationFactor(), or
+// with deterministicMath its det:: variant (SWC-001, #353).
+double Router::evaporation(Time elapsed) const {
+    const double q = 1.0 - config_.evaporationRate;
+    return config_.deterministicMath
+               ? swarm::core::det::evaporationFactor(q, elapsed, config_.evaporationPeriod)
+               : swarm::core::evaporationFactor(q, elapsed, config_.evaporationPeriod);
+}
+
 // The read-only twins of age() and ageRow() (#346): the same factor, the same
 // multiplication and comparison, applied to a copy of the value.
 std::optional<double> Router::retainNow(NodeAddress dest) const {
@@ -349,8 +358,7 @@ std::optional<double> Router::retainNow(NodeAddress dest) const {
     }
     const Time now = clock_.now();
     if (!(now > since)) return std::nullopt;
-    const double retain = swarm::core::evaporationFactor(1.0 - config_.evaporationRate, now - since,
-                                                         config_.evaporationPeriod);
+    const double retain = evaporation(now - since);
     if (!(retain >= 0.0 && retain <= 1.0)) return std::nullopt;  // as evaporate()
     return retain;
 }

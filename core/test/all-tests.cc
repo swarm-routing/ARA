@@ -10,7 +10,7 @@ namespace ara::core::test {
 
 namespace {
 
-constexpr std::array<NamedTest, 50> kTests{{
+constexpr std::array<NamedTest, 54> kTests{{
     {"ant codec: roundtrip", TestAntRoundtrip},
     {"ant codec: the bytes of wire version 1", TestAntGoldenBytes},
     {"ant codec: the decoder fails closed", TestAntDecoderFailsClosed},
@@ -67,6 +67,13 @@ constexpr std::array<NamedTest, 50> kTests{{
     {"minimum pheromone (switch): a failure removes it, the table stays bounded",
      TestMinimumPheromoneFailureAndBound},
     {"minimum pheromone (switch): same events, same values", TestMinimumPheromoneDeterminism},
+    {"deterministic math (switch): off by default", TestDeterministicMathDefaultIsOff},
+    {"deterministic math (switch): evaporation, golden bits for libm and det::",
+     TestDeterministicMathEvaporationGolden},
+    {"deterministic math (switch): the readers apply the same factor",
+     TestDeterministicMathReadersAgree},
+    {"deterministic math (switch): the statistical draw keeps its shares",
+     TestDeterministicMathStatisticalDraw},
     {"const readers (#346): interleaved with a run, the same trace, bit for bit",
      TestConstReadersWriteNothing},
     {"const readers (#346): forEachTrail and peekNextHop answer now, in order",

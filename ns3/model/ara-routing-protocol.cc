@@ -103,6 +103,13 @@ TypeId RoutingProtocol::GetTypeId() {
                               BooleanValue(d.minimumPheromone),
                               MakeBooleanAccessor(&RoutingProtocol::m_minimumPheromone),
                               MakeBooleanChecker())
+                .AddAttribute("DeterministicMath",
+                              "Evaporation and the statistical draw go through swarm-core's "
+                              "det:: variants, the same bits on every libm (core Config "
+                              "deterministicMath, SWC-001, #353; off: the libm's).",
+                              BooleanValue(d.deterministicMath),
+                              MakeBooleanAccessor(&RoutingProtocol::m_deterministicMath),
+                              MakeBooleanChecker())
                 .AddAttribute("EvaporationRate",
                               "Evaporation rate q of eq. 2, phi := (1 - q) phi per "
                               "EvaporationPeriod, in (0, 1] (core Config evaporationRate).",
@@ -193,6 +200,7 @@ RoutingProtocol::RoutingProtocol()
       m_floodBants(core::Config{}.floodBackwardAnts), m_oneRetry(core::Config{}.oneRetryOnFailure),
       m_prioritizeAnts(false), m_dataAsFant(core::Config{}.dataAsFant),
       m_lazyDecay(core::Config{}.lazyDecay), m_minimumPheromone(core::Config{}.minimumPheromone),
+      m_deterministicMath(core::Config{}.deterministicMath),
       m_evaporationRate(core::Config{}.evaporationRate),
       m_evaporationPeriod(core::Config{}.evaporationPeriod), m_deposit(core::Config{}.deposit),
       m_expiryThreshold(core::Config{}.expiryThreshold), m_antTtl(core::Config{}.antTtl),
@@ -232,6 +240,7 @@ void RoutingProtocol::DoInitialize() {
     config.dataAsFant = m_dataAsFant;
     config.lazyDecay = m_lazyDecay;
     config.minimumPheromone = m_minimumPheromone;
+    config.deterministicMath = m_deterministicMath;
     m_router = std::make_unique<core::Router>(
         self, config, m_clock, Rng(), Timers(), [this](const core::AntDecision& d) {
             if (d.message) {

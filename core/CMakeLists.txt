@@ -143,6 +143,7 @@ if(ARA_CORE_TESTS)
     test/test-lifecycle.cc
     test/test-maintenance.cc
     test/test-minimum-pheromone.cc
+    test/test-deterministic-math.cc
     test/test-network.cc
     test/test-observer.cc
     test/test-readers.cc
