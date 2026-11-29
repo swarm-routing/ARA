@@ -121,13 +121,13 @@ struct Config {
     /// table stays bounded by pheromoneCapacity. With lazyDecay the same, row
     /// by row (no entry ever expires, so a full table reclaims nothing).
     bool minimumPheromone = false;
-    /// Fidelity "Deterministic math": off, evaporation and the data draw call
-    /// swarm-core's libm-based evaporationFactor() and selectionWeights(). On
-    /// (a repo switch, SWC-001, swarm-routing/swarm-core#113; #353), each goes
-    /// through its swarm::core::det:: variant (swarm-core 2.2.0's
-    /// deterministic pow), the same bits on every platform and libm. Off, the
-    /// output is byte-identical to the code without the switch.
-    bool deterministicMath = false;
+    /// Fidelity "Deterministic math": on (the default; a repo choice, SWC-001,
+    /// swarm-routing/swarm-core#113; #353), evaporation and the data draw go
+    /// through swarm-core's swarm::core::det:: variants of evaporationFactor()
+    /// and selectionWeights() (swarm-core 2.2.0's deterministic pow), the same
+    /// bits on every platform and libm. Off, they call the libm-based ones;
+    /// the output is then byte-identical to the code before the switch.
+    bool deterministicMath = true;
 };
 
 }  // namespace ara::core

@@ -106,7 +106,7 @@ TypeId RoutingProtocol::GetTypeId() {
                 .AddAttribute("DeterministicMath",
                               "Evaporation and the statistical draw go through swarm-core's "
                               "det:: variants, the same bits on every libm (core Config "
-                              "deterministicMath, SWC-001, #353; off: the libm's).",
+                              "deterministicMath, SWC-001, #353; default on; off: the libm's).",
                               BooleanValue(d.deterministicMath),
                               MakeBooleanAccessor(&RoutingProtocol::m_deterministicMath),
                               MakeBooleanChecker())

@@ -55,7 +55,7 @@ void TestMinimumPheromoneHoldsTheFloor(Checker& c);
 void TestMinimumPheromoneDepositsAndTies(Checker& c);
 void TestMinimumPheromoneFailureAndBound(Checker& c);
 void TestMinimumPheromoneDeterminism(Checker& c);
-void TestDeterministicMathDefaultIsOff(Checker& c);
+void TestDeterministicMathDefaultIsOn(Checker& c);
 void TestDeterministicMathEvaporationGolden(Checker& c);
 void TestDeterministicMathReadersAgree(Checker& c);
 void TestDeterministicMathStatisticalDraw(Checker& c);
