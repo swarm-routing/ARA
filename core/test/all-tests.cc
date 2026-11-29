@@ -10,8 +10,9 @@ namespace ara::core::test {
 
 namespace {
 
-constexpr std::array<NamedTest, 47> kTests{{
+constexpr std::array<NamedTest, 48> kTests{{
     {"ant codec: roundtrip", TestAntRoundtrip},
+    {"ant codec: the bytes of wire version 1", TestAntGoldenBytes},
     {"ant codec: the decoder fails closed", TestAntDecoderFailsClosed},
     {"ant codec: seeded fuzz", TestAntFuzz},
     {"FANT: trail, reverse pointer, jittered relay", TestFantRelay},
