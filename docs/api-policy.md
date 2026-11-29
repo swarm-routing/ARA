@@ -104,6 +104,19 @@ within its minor only). What already holds in 0.x: a wire change bumps
 `kAntWireVersion` (org rule 3), no default moves without its A/B and a
 maintainer decision, and a new mechanism comes behind a default-off switch.
 
+Additions to `Router`'s public interface since this draft (additive: no
+behaviour change, the default path byte-identical), listed so the table above
+covers them if it is accepted:
+
+- `forEachTrail(f)`, `peekNextHop(dest)` and `pendingDiscoveries()`
+  ([#346](https://github.com/swarm-routing/ARA/issues/346)): const readers for
+  an inspector. They compute what `pheromone()` and `nextHop()` would return
+  now, evaporating the stored value over the elapsed time on a copy, and write
+  nothing (no ageing, no timestamp, no observer report, no random draw), so a
+  run watched through them is the run unwatched. `forEachTrail` skips a trail
+  that ageing would drop now; `peekNextHop` is `nextHop()`'s answer, not the
+  statistical draw of `statisticalPathSelection`. Covered by `test-readers.cc`.
+
 ## Open questions for the maintainer
 
 This page becomes the contract only when these are settled:

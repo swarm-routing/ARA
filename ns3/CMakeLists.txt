@@ -69,6 +69,7 @@ build_lib(
     ${ara_core_dir}/test/test-minimum-pheromone.cc
     ${ara_core_dir}/test/test-network.cc
     ${ara_core_dir}/test/test-observer.cc
+    ${ara_core_dir}/test/test-readers.cc
     ${ara_core_dir}/test/test-one-retry.cc
     ${ara_core_dir}/test/test-router.cc
     ${ara_core_dir}/test/test-selection.cc

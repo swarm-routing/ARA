@@ -145,6 +145,7 @@ if(ARA_CORE_TESTS)
     test/test-minimum-pheromone.cc
     test/test-network.cc
     test/test-observer.cc
+    test/test-readers.cc
     test/test-one-retry.cc
     test/test-router.cc
     test/test-selection.cc
