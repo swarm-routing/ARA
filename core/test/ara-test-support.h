@@ -12,6 +12,7 @@
 #include "../ara-ant.h"
 #include "../ara-router.h"
 
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <functional>
@@ -213,6 +214,26 @@ struct Harness {
     std::vector<Sent> out;
     Router router;
 };
+
+/// An observer that logs trail changes and state sizes, one line each.
+struct TrailLog : swarm::core::IRouterObserver {
+    std::vector<std::string> lines;
+    void onControlSent(std::uint8_t, bool, std::uint32_t) override {}
+    void onControlReceived(std::uint8_t, std::uint32_t) override {}
+    void onRouteChanged(NodeAddress dest, NodeAddress nextHop, bool added) override {
+        lines.push_back(std::to_string(dest) + " " + std::to_string(nextHop) +
+                        (added ? " add" : " remove"));
+    }
+    void onDataDecision(NodeAddress, swarm::core::RouteAction) override {}
+    void onStateSize(std::uint32_t entries, std::uint32_t) override {
+        lines.push_back("state " + std::to_string(entries));
+    }
+};
+
+/// When a trail laid at ϕ = 1 falls below expiryThreshold.
+inline Time expiryTime(const Config& c) {
+    return c.evaporationPeriod * std::log(c.expiryThreshold) / std::log(1.0 - c.evaporationRate);
+}
 
 }  // namespace ara::core::test
 

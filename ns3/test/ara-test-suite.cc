@@ -815,6 +815,9 @@ private:
         BooleanValue lazyDecay;
         p->GetAttribute("LazyDecay", lazyDecay);
         NS_TEST_EXPECT_MSG_EQ(lazyDecay.Get(), c.lazyDecay, "LazyDecay");
+        BooleanValue minimumPheromone;
+        p->GetAttribute("MinimumPheromone", minimumPheromone);
+        NS_TEST_EXPECT_MSG_EQ(minimumPheromone.Get(), c.minimumPheromone, "MinimumPheromone");
     }
 };
 
@@ -834,6 +837,33 @@ private:
         NS_TEST_EXPECT_MSG_EQ(a.received, eager.received, "the default's deliveries");
         NS_TEST_EXPECT_MSG_EQ((a.trace == eager.trace), true, "the default's ants and deliveries");
         NS_TEST_EXPECT_MSG_EQ(a.nextHop0, a.expect0, "node 0 routes to node 3 over node 1");
+        NS_TEST_EXPECT_MSG_EQ((a.trace == b.trace), true, "seed 1 twice: identical");
+    }
+};
+
+/// MinimumPheromone on (#335): on the 4-node chain no trail reaches the
+/// threshold while the data flows, so the run is the default's; 60 s after
+/// the last packet the default's trail has evaporated below the threshold and
+/// is gone, where the switch holds it.
+class MinimumPheromoneTestCase : public TestCase {
+public:
+    MinimumPheromoneTestCase()
+        : TestCase("switch: MinimumPheromone, an unvisited trail is held (#335)") {}
+
+private:
+    void DoRun() override {
+        const ChainRun off = Chain().Run(1, 20, false, 0.0, false, 60.0);
+        const ChainRun a =
+            Chain().With("MinimumPheromone", "true").Run(1, 20, false, 0.0, false, 60.0);
+        const ChainRun b =
+            Chain().With("MinimumPheromone", "true").Run(1, 20, false, 0.0, false, 60.0);
+        NS_TEST_ASSERT_MSG_EQ(a.sent, 20u, "packets sent");
+        NS_TEST_EXPECT_MSG_EQ(a.received, off.received, "the default's deliveries");
+        NS_TEST_EXPECT_MSG_EQ((a.trace == off.trace), true, "the default's ants and deliveries");
+        NS_TEST_EXPECT_MSG_EQ((off.nextHop0 == off.expect0), false,
+                              "off: node 0's trail to node 3 is gone 60 s after the last packet");
+        NS_TEST_EXPECT_MSG_EQ(a.nextHop0, a.expect0, "on: node 0 still routes over node 1");
+        NS_TEST_EXPECT_MSG_EQ(a.nextHop1, a.expect1, "on: node 1 still routes over node 2");
         NS_TEST_EXPECT_MSG_EQ((a.trace == b.trace), true, "seed 1 twice: identical");
     }
 };
@@ -1284,6 +1314,7 @@ public:
         AddTestCase(new LifecycleTestCase, TestCase::Duration::QUICK);
         AddTestCase(new DataAsFantTestCase, TestCase::Duration::QUICK);
         AddTestCase(new LazyDecayTestCase, TestCase::Duration::QUICK);
+        AddTestCase(new MinimumPheromoneTestCase, TestCase::Duration::QUICK);
         AddTestCase(new PrioritizeAntsTestCase, TestCase::Duration::QUICK);
     }
 };

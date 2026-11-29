@@ -66,6 +66,7 @@ build_lib(
     ${ara_core_dir}/test/test-lazy-decay.cc
     ${ara_core_dir}/test/test-lifecycle.cc
     ${ara_core_dir}/test/test-maintenance.cc
+    ${ara_core_dir}/test/test-minimum-pheromone.cc
     ${ara_core_dir}/test/test-network.cc
     ${ara_core_dir}/test/test-observer.cc
     ${ara_core_dir}/test/test-one-retry.cc

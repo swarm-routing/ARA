@@ -142,6 +142,7 @@ if(ARA_CORE_TESTS)
     test/test-lazy-decay.cc
     test/test-lifecycle.cc
     test/test-maintenance.cc
+    test/test-minimum-pheromone.cc
     test/test-network.cc
     test/test-observer.cc
     test/test-one-retry.cc

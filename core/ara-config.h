@@ -110,6 +110,17 @@ struct Config {
     /// byte-identical to off (rounding, expiry timing, the observer's state
     /// size).
     bool lazyDecay = false;
+    /// Fidelity "A trail decays to zero": off, an entry that evaporation takes
+    /// below expiryThreshold is dropped, as [G02] §3.4. On (a repo switch,
+    /// #335), evaporation holds it at expiryThreshold instead and never
+    /// removes it: the 2003 version's minimum pheromone value ([GS03] §4.4,
+    /// where the pheromone decays to a minimum value, not to zero). [GS03] gives no number
+    /// for the minimum that the review of 2026-11-28 found; expiryThreshold is
+    /// a repo choice (fidelity "Minimum pheromone value"). A trail then leaves
+    /// the table only by a route failure, a DUPLICATE_ERROR or a reset; the
+    /// table stays bounded by pheromoneCapacity. With lazyDecay the same, row
+    /// by row (no entry ever expires, so a full table reclaims nothing).
+    bool minimumPheromone = false;
 };
 
 }  // namespace ara::core

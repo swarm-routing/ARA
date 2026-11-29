@@ -104,6 +104,18 @@ void Router::age() {
     if (!(now > lastAged_)) return;
     const double retain = swarm::core::evaporationFactor(
         1.0 - config_.evaporationRate, now - lastAged_, config_.evaporationPeriod);
+    if (config_.minimumPheromone) {
+        // Fidelity "A trail decays to zero" with the 2003 minimum (#335):
+        // nothing is removed, so the observer has nothing to hear.
+        if (retain >= 0.0 && retain <= 1.0) {  // as evaporate(): else nothing changes
+            for (const NodeAddress dest : table_.destinations()) {
+                for (const auto& e : table_.row(dest))
+                    table_.set(dest, e.neighbor, floored(e.value * retain));
+            }
+        }
+        lastAged_ = now;
+        return;
+    }
     if (!observer_) {
         table_.evaporate(retain, config_.expiryThreshold);
         lastAged_ = now;
@@ -160,7 +172,9 @@ void Router::ageRow(NodeAddress dest) {
     for (const auto& e : rowScratch_) {
         // evaporate()'s multiplication and comparison, entry by entry.
         const double value = e.value * retain;
-        if (value < config_.expiryThreshold) {
+        if (config_.minimumPheromone) {
+            table_.set(dest, e.neighbor, floored(value));  // #335: held, never dropped
+        } else if (value < config_.expiryThreshold) {
             table_.erase(dest, e.neighbor);
             removed = true;
             if (observer_) observer_->onRouteChanged(dest, e.neighbor, false);

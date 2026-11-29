@@ -10,7 +10,7 @@ namespace ara::core::test {
 
 namespace {
 
-constexpr std::array<NamedTest, 43> kTests{{
+constexpr std::array<NamedTest, 47> kTests{{
     {"ant codec: roundtrip", TestAntRoundtrip},
     {"ant codec: the decoder fails closed", TestAntDecoderFailsClosed},
     {"ant codec: seeded fuzz", TestAntFuzz},
@@ -59,6 +59,13 @@ constexpr std::array<NamedTest, 43> kTests{{
     {"timers: a reset drops pending FANT relays", TestResetDropsPendingRelays},
     {"data as FANT (switch): one FANT per packet, no retry FANT", TestDataAsFantAtTheSource},
     {"data as FANT (switch): over the buffer, the cap, and off", TestDataAsFantPrecedenceAndOff},
+    {"minimum pheromone (switch): held at the threshold, off by default",
+     TestMinimumPheromoneHoldsTheFloor},
+    {"minimum pheromone (switch): deposits raise a held trail, ties to the lowest address",
+     TestMinimumPheromoneDepositsAndTies},
+    {"minimum pheromone (switch): a failure removes it, the table stays bounded",
+     TestMinimumPheromoneFailureAndBound},
+    {"minimum pheromone (switch): same events, same values", TestMinimumPheromoneDeterminism},
 }};
 
 }  // namespace
