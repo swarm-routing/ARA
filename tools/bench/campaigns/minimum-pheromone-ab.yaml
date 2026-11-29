@@ -32,7 +32,7 @@
 # commit names (#220).
 #
 #   P=tools/bench/campaigns/minimum-pheromone-ab.yaml
-#   C="python3 ../sim-tools/python/ns3_tool/campaign.py"   # or `ns3-campaign`
+#   C="python3 ../ns3-tools/python/ns3_tool/campaign.py"   # or `ns3-campaign`
 #   $C plan $P                                      # 4 jobs; dispatches nothing
 #   python3 -I tools/bench/check_plan_deps.py $P   # again right before dispatch: plan deps: ok
 #   $C dispatch $P --cap 4
