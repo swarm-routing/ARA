@@ -4,6 +4,7 @@
 |---|---|
 | [fidelity.md](fidelity.md) | The fidelity sheet: every mechanism and parameter against its paper section, or the repo choice and its decision |
 | [wire-format.md](wire-format.md) | The ant header on the wire, byte by byte, its version rule, and what v1.0.0 would freeze (a proposal) |
+| [api-policy.md](api-policy.md) | What v1.0.0 would promise consumers of `core/` and the ns-3 module, how it is versioned, how an API is retired (a proposal) |
 | [benchmarks.md](benchmarks.md) | The index of pre-registered runs; each verdict in [benchmarks/](benchmarks/) (v0.2.0's anchor: [benchmarks/v0.2.0-anchor.md](benchmarks/v0.2.0-anchor.md)) |
 | [roadmap.md](roadmap.md) | The release ladder, each release's exit criteria, the non-goals |
 | [references.bib](references.bib) | Every work this repository relies on, with its DOI |
