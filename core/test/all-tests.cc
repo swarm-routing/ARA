@@ -10,7 +10,7 @@ namespace ara::core::test {
 
 namespace {
 
-constexpr std::array<NamedTest, 48> kTests{{
+constexpr std::array<NamedTest, 50> kTests{{
     {"ant codec: roundtrip", TestAntRoundtrip},
     {"ant codec: the bytes of wire version 1", TestAntGoldenBytes},
     {"ant codec: the decoder fails closed", TestAntDecoderFailsClosed},
@@ -67,6 +67,10 @@ constexpr std::array<NamedTest, 48> kTests{{
     {"minimum pheromone (switch): a failure removes it, the table stays bounded",
      TestMinimumPheromoneFailureAndBound},
     {"minimum pheromone (switch): same events, same values", TestMinimumPheromoneDeterminism},
+    {"const readers (#346): interleaved with a run, the same trace, bit for bit",
+     TestConstReadersWriteNothing},
+    {"const readers (#346): forEachTrail and peekNextHop answer now, in order",
+     TestConstReadersValues},
 }};
 
 }  // namespace

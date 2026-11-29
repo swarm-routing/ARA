@@ -338,6 +338,49 @@ double Router::pheromone(NodeAddress dest, NodeAddress neighbor) {
     return table_.get(dest, neighbor);
 }
 
+// The read-only twins of age() and ageRow() (#346): the same factor, the same
+// multiplication and comparison, applied to a copy of the value.
+std::optional<double> Router::retainNow(NodeAddress dest) const {
+    Time since = lastAged_;
+    if (config_.lazyDecay) {
+        const auto it = rowAged_.find(dest);
+        if (it == rowAged_.end()) return std::nullopt;  // fresh row: stamped, not aged
+        since = it->second;
+    }
+    const Time now = clock_.now();
+    if (!(now > since)) return std::nullopt;
+    const double retain = swarm::core::evaporationFactor(1.0 - config_.evaporationRate, now - since,
+                                                         config_.evaporationPeriod);
+    if (!(retain >= 0.0 && retain <= 1.0)) return std::nullopt;  // as evaporate()
+    return retain;
+}
+
+std::optional<double> Router::agedValue(double stored, const std::optional<double>& retain) const {
+    if (!retain) return stored;
+    const double value = stored * *retain;
+    if (config_.minimumPheromone) return floored(value);
+    if (value < config_.expiryThreshold) return std::nullopt;
+    return value;
+}
+
+NodeAddress Router::peekNextHop(NodeAddress dest) const {
+    const std::optional<double> retain = retainNow(dest);
+    if (!retain) return bestHop(dest);
+    // bestEntry()'s rule on the aged values: the highest ϕ > 0, a tie to the
+    // lowest neighbour (a common factor can turn a gap into a tie).
+    NodeAddress best = kInvalidAddress;
+    double bestValue = 0.0;
+    for (const auto& e : table_.row(dest)) {
+        const auto value = agedValue(e.value, retain);
+        if (!value || !(*value > 0.0)) continue;
+        if (*value > bestValue || (*value == bestValue && e.neighbor < best)) {
+            best = e.neighbor;
+            bestValue = *value;
+        }
+    }
+    return best;
+}
+
 AntDecision Router::onTransitData(NodeAddress dest, NodeAddress prev) {
     if (dest == self_) return decided(AntDecision::deliver(), dest);
     age(dest);

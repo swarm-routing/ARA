@@ -153,6 +153,34 @@ public:
     /// The pheromone toward `dest` over `neighbor`, evaporated to now.
     double pheromone(NodeAddress dest, NodeAddress neighbor);
 
+    /// Const readers (#346): what an inspector may call. They compute what
+    /// pheromone() and nextHop() would return now, evaporated from the stored
+    /// value and the elapsed time, and write nothing: no ageing, no timestamp,
+    /// no observer report, no RNG draw. A run with them interleaved is
+    /// byte-identical to one without.
+    ///
+    /// Calls `f(dest, neighbor, value)` for every trail, ascending by
+    /// destination then neighbour, `value` being pheromone(dest, neighbor)'s
+    /// answer now. A trail that ageing would drop now (below expiryThreshold,
+    /// unless minimumPheromone holds it there) is skipped. `f` must not call
+    /// back into this router.
+    template <typename F> void forEachTrail(F&& f) const {
+        for (const NodeAddress dest : table_.destinations()) {
+            const std::optional<double> retain = retainNow(dest);
+            for (const auto& e : table_.row(dest)) {
+                if (const auto value = agedValue(e.value, retain)) f(dest, e.neighbor, *value);
+            }
+        }
+    }
+
+    /// What nextHop(dest) would return now: the highest evaporated pheromone
+    /// (ties: the lowest address), kInvalidAddress with no trail. With
+    /// statisticalPathSelection, data is drawn by dataHop(), not by this.
+    NodeAddress peekNextHop(NodeAddress dest) const;
+
+    /// The discoveries waiting for their BANT.
+    std::size_t pendingDiscoveries() const { return discoveries_.size(); }
+
     /// True while a discovery for `dest` is waiting for its BANT.
     bool discovering(NodeAddress dest) const { return discoveries_.contains(dest); }
 
@@ -270,6 +298,13 @@ private:
     /// lazyDecay, on a full table: ages every row to now. True when that
     /// freed a slot, so a refused write may be retried.
     bool reclaim();
+    /// The factor age(dest) would multiply `dest`'s row by now, without
+    /// writing: nullopt when it would change nothing (no time elapsed, a
+    /// fresh lazy row, a factor evaporate() refuses).
+    std::optional<double> retainNow(NodeAddress dest) const;
+    /// What age() would leave of `stored` under `retain` (nullopt: a trail it
+    /// would drop).
+    std::optional<double> agedValue(double stored, const std::optional<double>& retain) const;
     /// lazyDecay: a row written now gets its timestamp if it has none.
     void stamp(NodeAddress dest);
     /// Removes (dest, over), telling the observer when it existed.

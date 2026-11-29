@@ -55,6 +55,8 @@ void TestMinimumPheromoneHoldsTheFloor(Checker& c);
 void TestMinimumPheromoneDepositsAndTies(Checker& c);
 void TestMinimumPheromoneFailureAndBound(Checker& c);
 void TestMinimumPheromoneDeterminism(Checker& c);
+void TestConstReadersWriteNothing(Checker& c);
+void TestConstReadersValues(Checker& c);
 void TestAnsweredDiscoveryCancelsItsTimeout(Checker& c);
 void TestResetCancelsTimeouts(Checker& c);
 void TestResetDropsPendingRelays(Checker& c);
