@@ -68,7 +68,8 @@ void TestDeterministicMathReadersAgree(Checker& c) {
         double seen = 0.0;
         h.router.forEachTrail([&](NodeAddress, NodeAddress, double v) { seen = v; });
         c.check(std::bit_cast<std::uint64_t>(seen) == (det ? kDet : kLibm),
-                det ? "on: forEachTrail reads det::'s value" : "off: forEachTrail reads the libm's");
+                det ? "on: forEachTrail reads det::'s value"
+                    : "off: forEachTrail reads the libm's");
         c.check(std::bit_cast<std::uint64_t>(h.router.pheromone(1, 2)) ==
                     std::bit_cast<std::uint64_t>(seen),
                 "the writer's value is the reader's");
