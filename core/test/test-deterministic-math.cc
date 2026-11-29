@@ -45,8 +45,8 @@ std::uint64_t evaporatedBits(const Config& cfg) {
 
 }  // namespace
 
-void TestDeterministicMathDefaultIsOff(Checker& c) {
-    c.check(!Config{}.deterministicMath, "deterministicMath is off by default");
+void TestDeterministicMathDefaultIsOn(Checker& c) {
+    c.check(Config{}.deterministicMath, "deterministicMath is on by default");
 }
 
 void TestDeterministicMathEvaporationGolden(Checker& c) {

@@ -67,7 +67,7 @@ constexpr std::array<NamedTest, 54> kTests{{
     {"minimum pheromone (switch): a failure removes it, the table stays bounded",
      TestMinimumPheromoneFailureAndBound},
     {"minimum pheromone (switch): same events, same values", TestMinimumPheromoneDeterminism},
-    {"deterministic math (switch): off by default", TestDeterministicMathDefaultIsOff},
+    {"deterministic math (switch): on by default", TestDeterministicMathDefaultIsOn},
     {"deterministic math (switch): evaporation, golden bits for libm and det::",
      TestDeterministicMathEvaporationGolden},
     {"deterministic math (switch): the readers apply the same factor",
