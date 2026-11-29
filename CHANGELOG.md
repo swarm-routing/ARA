@@ -1,3 +1,10 @@
+## v0.4.0 (2026-11-29)
+
+### Feat
+
+- **core**: const readers for the trail table (#347)
+- **core**: the 2003 minimum pheromone value behind a default-off switch (#336)
+
 ## v0.3.0 (2026-11-26)
 
 ### Feat
