@@ -302,6 +302,9 @@ private:
     /// writing: nullopt when it would change nothing (no time elapsed, a
     /// fresh lazy row, a factor evaporate() refuses).
     std::optional<double> retainNow(NodeAddress dest) const;
+    /// (1 − q)^(elapsed / period) through swarm-core's evaporationFactor(), or
+    /// its det:: variant with deterministicMath.
+    double evaporation(Time elapsed) const;
     /// What age() would leave of `stored` under `retain` (nullopt: a trail it
     /// would drop).
     std::optional<double> agedValue(double stored, const std::optional<double>& retain) const;
