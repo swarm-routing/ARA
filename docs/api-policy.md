@@ -55,7 +55,10 @@ Releases follow [SemVer](https://semver.org), read against the table above:
 - **Minor** (`1.Y.0`): additive changes. A new function, `Config` field,
   attribute or trace source; a new switch that is off by default and leaves
   default output byte-identical (the determinism gate and the smoke's marker
-  lines, stated in its PR); a deprecation (below).
+  lines, stated in its PR); a deprecation (below). `Config` grows by fields:
+  the promise covers code that names the fields it sets (member access or
+  designated initializers), not code that depends on the number or order of
+  fields (a structured binding, positional aggregate initialization).
 - **Patch** (`1.Y.Z`): fixes and documentation. A bug fix that changes output
   is still a fix, but its PR says which output moves and its changelog entry
   says so.
@@ -87,10 +90,11 @@ An API is retired in two steps, never one:
    the deprecation shipped.
 
 A deprecated API keeps working unchanged until it is removed: deprecation
-never changes behaviour or default output. A deprecation must not break a
-consumer's build: `core/` already compiles with
-`-Wno-error=deprecated-declarations` beside its `-Werror`, and a consumer
-that treats warnings as errors does the same.
+never changes behaviour or default output. A deprecation does not break a
+consumer's build at default warnings. A consumer that builds with `-Werror`
+must add `-Wno-error=deprecated-declarations` beside it, as `core/` does for
+its own sources (the flag is not passed on to consumers); without it, that
+build fails on each deprecated name it uses.
 
 ## Before 1.0 (0.x)
 
