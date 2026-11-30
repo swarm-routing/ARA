@@ -1,3 +1,10 @@
+## v0.5.0 (2026-11-30)
+
+### Feat
+
+- **core**: deterministicmath on by default (#356)
+- **core**: deterministic math behind a default-off switch (#354)
+
 ## v0.4.0 (2026-11-29)
 
 ### Feat
