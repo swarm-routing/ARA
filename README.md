@@ -25,6 +25,8 @@ infeasibility verdict is [docs/benchmarks/v0.2.0-anchor.md](docs/benchmarks/v0.2
 
 **Release status:** the first release, v0.1.0, comes before the comparator gates (maintainer decision 2026-11-10): it has **not** cleared them (org golden rule 6: fidelity sheet, per-PR delivery smoke, anchor). No number from v0.1.0 counts as a benchmark result. v0.2.0 (2026-11-13, Zenodo version DOI [10.5281/zenodo.24202635](https://doi.org/10.5281/zenodo.24202635)) is the release with the gates run: the anchor missed, and it ships with the written infeasibility verdict ([docs/benchmarks/v0.2.0-anchor.md](docs/benchmarks/v0.2.0-anchor.md)), so ARA's delivery against AODV is not presented as a reproduction of the paper. Releases are cut by [`release.yml`](https://github.com/swarm-routing/ARA/blob/main/.github/workflows/release.yml) and listed under [Releases](https://github.com/swarm-routing/ARA/releases).
 
+To use it: [docs/install.md](docs/install.md) (the vcpkg port `ara-core`, the ns-3 module).
+
 How to work here, for people and AI agents alike: [AGENTS.md](AGENTS.md) has
 the rules and how to build and verify; the org conventions are in
 [CONTRIBUTING.md](https://github.com/swarm-routing/.github/blob/main/CONTRIBUTING.md).

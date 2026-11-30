@@ -1,35 +1,20 @@
 # Install ARA
 
-<!--
-The org's skeleton for docs/install.md (swarm-routing/.github#881, #884), an
-org-sync seed for every C++ repository: written once, then the repository's
-own. Fill every section from what actually works today (the commands CI
-runs, the release assets, the vcpkg port); never invent a command or a
-version. A section with nothing to say for this repository keeps one sentence
-saying so (an ns-3 module has no vcpkg port until the registry's `ns3` port
-lands; a core-only repository supports no simulator). The "Known simulator
-bugs" block is org-managed: generated from swarm-routing/sim-tools
-docs/ns3-bugs.md by swarm-routing/.github cmd/ns3-bugs where the repository
-builds on ns-3 (else one line that it does not apply), and refreshed by
-org-bot's org-sync PRs; never edit it here. Delete this comment.
--->
-
-What a user installs from this repository (the C++ library, the ns-3 module,
-the tools) and which of the sections below applies to which part.
+What a user installs from this repository: the C++ core as the vcpkg port `ara-core` (CMake package `ara-core`, target `ara::core`), and the ns-3 contrib module `ara`, built in the org's ns-3 container image. The core needs no simulator; the module needs ns-3 and `swarm-core`'s ns-3 module. Developing here, rather than using it, is [development.md](development.md).
 
 ## Supported platforms
 
 | Part | Platform | Compiler, C++ standard | CMake | Simulator |
 |------|----------|------------------------|-------|-----------|
-| `core/` | Linux x64 (Ubuntu 24.04, as CI) | GCC 13 / Clang 18, C++20 | 3.28 | none |
-| ns-3 module | Linux x64 | as the ns-3 release | as the ns-3 release | ns-3.48, ns-3.49 |
+| `core/` (port `ara-core`) | Linux x64 (Ubuntu 24.04, as CI) | GCC 13 / Clang 18, C++23 | 3.28 (`core/` itself asks 3.20) | none |
+| ns-3 module `ara` | Linux x64, in the `ns3-dev` image | GCC 13.3, as the image | as the image (3.28) | ns-3 `latest` (3.49 today) |
 
 ## Linux through vcpkg (manifest mode)
 
-The C++ core is published as a port in the org's registry,
+The C++ core is published as the port `ara-core` in the org's registry,
 [swarm-routing/vcpkg-registry](https://github.com/swarm-routing/vcpkg-registry);
-every release opens its port PR (`vcpkg-ports` of the release workflow).
-Install vcpkg once:
+every release opens its port PR (`vcpkg-ports` of the release workflow). It
+brings `swarm-core` with it. Install vcpkg once:
 
 ```bash
 git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
@@ -43,11 +28,11 @@ Then, in your project, declare the dependency. `vcpkg.json`:
 {
   "name": "my-simulation",
   "version": "0.1.0",
-  "dependencies": ["<port>"]
+  "dependencies": ["ara-core"]
 }
 ```
 
-`vcpkg-configuration.json` takes the port from the org's registry and
+`vcpkg-configuration.json` takes the ports from the org's registry and
 vcpkg's helper ports from the builtin one; each `baseline` is a commit of
 that registry (`git -C "$VCPKG_ROOT" rev-parse HEAD` for the builtin one,
 the registry's `main` for ours):
@@ -63,7 +48,7 @@ the registry's `main` for ours):
       "kind": "git",
       "repository": "https://github.com/swarm-routing/vcpkg-registry",
       "baseline": "<vcpkg-registry commit>",
-      "packages": ["swarm-core", "<port>"]
+      "packages": ["swarm-core", "ara-core"]
     }
   ]
 }
@@ -74,10 +59,10 @@ the registry's `main` for ours):
 ```cmake
 cmake_minimum_required(VERSION 3.28)
 project(my-simulation CXX)
-set(CMAKE_CXX_STANDARD 20)
-find_package(<port> CONFIG REQUIRED)
+set(CMAKE_CXX_STANDARD 23)
+find_package(ara-core CONFIG REQUIRED)
 add_executable(my-simulation main.cc)
-target_link_libraries(my-simulation PRIVATE <imported target>)
+target_link_libraries(my-simulation PRIVATE ara::core)
 ```
 
 Configure with the vcpkg toolchain, which installs the manifest's ports
@@ -88,35 +73,62 @@ cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcp
 cmake --build build -j
 ```
 
-A minimal `main.cc` that uses the library, and what it prints.
+A minimal `main.cc` that includes the router header and prints a line (the
+core's headers are `ara-router.h`, `ara-ant.h` and `ara-config.h`, in
+`include/ara-core/`):
+
+```cpp
+#include "ara-router.h"
+
+#include <cstdio>
+
+int main() {
+    std::puts("ara-core linked");
+    return 0;
+}
+```
+
+It prints `ara-core linked`. (Run on 2026-11-30 against the registry's
+`main` with `ara-core` 0.4.0 and `swarm-core` 2.2.0.)
 
 ## ns-3
 
-One subsection per ns-3 release this repository supports (the releases its
-CI builds on), newest first. Each is a complete example install.
+CI builds the module on one ns-3 release: `latest`, the release ns-3
+supports (3.49 today), in the `ns3-dev` image, debug and sanitized
+(`.github/workflows/ns3.yml`). An older release runs only on demand
+(`workflow_dispatch` with `ns3-versions`), so no older release is a
+supported install here.
 
 ### ns-3.49
 
-- **Required tools**: the compiler and CMake above, Python 3, Git, Ninja or
-  Make; what ns-3 itself requires for the modules this one depends on.
-- **Optional tools**: the `ns3-dev` container image (everything preinstalled),
-  `ccache`, `gdb`, NetAnim, Python bindings; what each adds.
-- **Install**: the commands, from a clean machine to a run of the module's
-  example, with the ns-3 release tag and this repository's release tag:
+- **Required tools**: Docker. Everything else (GCC 13.3, CMake 3.28, ns-3,
+  Python, Ninja) is in the image `ghcr.io/swarm-routing/ns3-dev`.
+- **Optional tools**: none; CI uses nothing beyond the image.
+- **Install**: the module builds beside `swarm-core`'s ns-3 module
+  (swarm-routing/swarm-adapter-ns3) at the release `ns3.yml` names. These
+  commands are the module build `make test` runs on `ns3-dev`: they compile
+  `ara` and run its `test.py` suite. They are not CI's exact setup: CI's
+  automatic legs build in `ns3-protocol-dev` (swarm-core and `routing-bench`
+  prebuilt) and also run the delivery smoke and the determinism check
+  (job `ci / ns-latest debug`).
 
 ```bash
-git clone --branch ns-3.49 --depth 1 https://gitlab.com/nsnam/ns-3-dev.git ns-3
-git clone --branch v<version> --depth 1 https://github.com/swarm-routing/ARA.git ns-3/contrib/ara
-cd ns-3
-./ns3 configure --enable-examples --enable-tests
-./ns3 build
-./test.py --suite=ara
+git clone --branch v0.4.0 --depth 1 https://github.com/swarm-routing/ARA.git
+git clone --branch v2.2.1 --depth 1 https://github.com/swarm-routing/swarm-adapter-ns3.git
+docker run --rm -v "$PWD/ARA:/src/ara:ro" -v "$PWD/swarm-adapter-ns3:/src/swarm-adapter-ns3:ro" \
+    ghcr.io/swarm-routing/ns3-dev:latest-debug \
+    ns3-build-contrib --strict-warnings --quality-modules ara --test \
+    swarm-core=/src/swarm-adapter-ns3 ara=/src/ara/ns3
 ```
 
-- **Or the container**: `docker run --rm -it ghcr.io/swarm-routing/ns3-dev:3.49`
-  and the commands that build this module in it.
-- **Known bugs on this release**: the IDs from the table below that affect it,
-  and what this repository does about each.
+  (`v2.2.1` is the swarm-adapter-ns3 tag `v0.4.0`'s `ns3.yml` pins in
+  `dependencies:`; for another ARA tag, read that file at the tag. `main`
+  pins `v2.2.2`.)
+  To run the example and the harness arm too, see
+  [development.md](development.md) ("Run").
+- **Known bugs on this release**: the table below lists the register's
+  entries; none is a defect of this module, and this repository's
+  benchmark plans carry the AODV workarounds (AGENTS.md, `anchor-3.yaml`).
 
 ## OMNeT++
 
@@ -149,5 +161,14 @@ Fixed upstream, but present in an older ns-3 release you may still pin:
 
 ## Troubleshooting
 
-The failures people meet installing this repository (a missing port, a
-baseline without the version, an ns-3 configure error) and their fixes.
+- **`find_package(ara-core)` fails: not found.** The manifest lacks the
+  registry entry or `ara-core` is not in its `packages` list; configure with
+  `-DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"` so
+  vcpkg installs the manifest first.
+- **vcpkg: no version of `ara-core` found.** The registry `baseline` is older
+  than the port: set it to the registry's current `main`.
+- **Compile errors about `std::` features.** The core is C++23: set
+  `CMAKE_CXX_STANDARD 23` and use GCC 13 / Clang 18 or newer.
+- **The ns-3 build cannot find `swarm-core`.** Mount swarm-adapter-ns3 at
+  `/src/swarm-adapter-ns3` and pass `swarm-core=/src/swarm-adapter-ns3` before
+  `ara=/src/ara/ns3`, as above.
