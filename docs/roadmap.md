@@ -167,6 +167,7 @@ Not planned for 1.0.0, kept as issues for after it:
 Every published release with its Zenodo version DOI, read from Zenodo by swarm-routing/.github `tools/zenodo/zenodo.py shipped` (org-bot's `release-aftercare` task); never edit the block by hand.
 
 <!-- releases:shipped:begin (zenodo.py shipped --write; never edit by hand) -->
+- **v0.5.0** shipped 2026-11-30 ([release](https://github.com/swarm-routing/ARA/releases/tag/v0.5.0), Zenodo version DOI [10.5281/zenodo.24685501](https://doi.org/10.5281/zenodo.24685501))
 - **v0.4.0** shipped 2026-11-29 ([release](https://github.com/swarm-routing/ARA/releases/tag/v0.4.0), Zenodo version DOI [10.5281/zenodo.24655191](https://doi.org/10.5281/zenodo.24655191))
 - **v0.3.0** shipped 2026-11-26 ([release](https://github.com/swarm-routing/ARA/releases/tag/v0.3.0), Zenodo version DOI [10.5281/zenodo.24545990](https://doi.org/10.5281/zenodo.24545990))
 - **v0.2.1** shipped 2026-11-16 ([release](https://github.com/swarm-routing/ARA/releases/tag/v0.2.1), Zenodo version DOI [10.5281/zenodo.24269622](https://doi.org/10.5281/zenodo.24269622))
