@@ -105,9 +105,12 @@ supported install here.
   Python, Ninja) is in the image `ghcr.io/swarm-routing/ns3-dev`.
 - **Optional tools**: none; CI uses nothing beyond the image.
 - **Install**: the module builds beside `swarm-core`'s ns-3 module
-  (swarm-routing/swarm-adapter-ns3) at the release `ns3.yml` names; the
-  commands are those of CI's job `ci / ns-latest debug`, as `make test` runs
-  them, and run the module's `test.py` suite:
+  (swarm-routing/swarm-adapter-ns3) at the release `ns3.yml` names. These
+  commands are the module build `make test` runs on `ns3-dev`: they compile
+  `ara` and run its `test.py` suite. They are not CI's exact setup: CI's
+  automatic legs build in `ns3-protocol-dev` (swarm-core and `routing-bench`
+  prebuilt) and also run the delivery smoke and the determinism check
+  (job `ci / ns-latest debug`).
 
 ```bash
 git clone --branch v0.4.0 --depth 1 https://github.com/swarm-routing/ARA.git
