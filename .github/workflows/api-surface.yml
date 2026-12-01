@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Daniel Joppi (https://github.com/swarm-routing)
+# SPDX-License-Identifier: GPL-2.0-only
+name: API surface
+
+# The API record of docs/api-policy.md (#340): docs/api-surface.txt must be
+# what tools/api_surface.py generates from the installed headers and the ns-3
+# TypeId, and on a pull request a recorded line removed or changed since the
+# base needs a title marked breaking (`type!:`). Not a required check yet:
+# making it one is a settings change in swarm-routing/.github's templates.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]  # edited: a title marked breaking re-runs it
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  api-surface:
+    name: api-surface
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        timeout-minutes: 2  # its download and start take seconds (swarm-routing/.github#164)
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # the base commit's record, for the breaking rule
+          persist-credentials: false
+      - name: Self-test
+        run: python3 -I tools/api_surface.py --self-test
+      - name: The record matches the source
+        if: github.event_name != 'pull_request'
+        run: python3 -I tools/api_surface.py check
+      - name: The record matches the source; a removed line is marked breaking
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 -I tools/api_surface.py check --base "$BASE_SHA" --title "$TITLE"

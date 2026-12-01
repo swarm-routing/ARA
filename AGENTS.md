@@ -38,8 +38,10 @@ results/cells/<generation>/   the raw cells of each pre-registered run, as `ns3-
 .github/workflows/core.yml   core/ alone: strict warnings, tests, ASan + UBSan, clang-tidy (org .clang-tidy, findings as errors), clang-format (check `core`)
 .github/workflows/ns3.yml    ns3/ in ns3-dev latest debug + sanitized (reusable-ns3-ci.yml; checks `ci / ns-latest debug`, `ci / ns-latest sanitized`, `ci / format`), the smoke and the determinism gate
 .github/workflows/swarm-core-pin.yml   the swarm-core pin is one SHA and current (check `swarm-core / pin`)
+.github/workflows/api-surface.yml      docs/api-surface.txt matches the source; a PR removing or changing a recorded line is titled breaking (check `api-surface`, not required)
 .github/workflows/benchmark-cell.yml   one benchmark cell at a pinned source_sha (reusable-benchmark-cell.yml, build mode); dispatched by ns3-campaign
 .github/workflows/campaign-tag.yml     tags a plan's ref as campaign/<generation>, for a `freeze: true` plan dispatched where the token may not create tags (#288)
+tools/api_surface.py             the API record of docs/api-policy.md: `generate` writes docs/api-surface.txt from the installed headers and the ns-3 TypeId, `check` compares (#340; --self-test; `make api-surface`)
 tools/bench/check_plan_deps.py   a plan's source_sha and named dependency commits against benchmark-cell.yml's, before a dispatch and on collected cells (#105; --self-test)
 tools/bench/anchor_extra.py      an anchor's reported, not gated, metrics (routing packets, nrl_bytes), paired by seed with ns3-tools' stats_util (--self-test)
 tools/bench/campaigns/   campaign plans: smoke.yaml (the change-test smoke against the base), anchor-3.yaml (the paper's trend, ARA vs AODV; dispatched 2026-11-13, misses), anchor.yaml (its first pre-registration: dispatched 2026-11-13 and read on #5, its cells built on swarm-core 360ceef and 501dd7e, not the 0919dbf it names; superseded, kept as the record, #105),
