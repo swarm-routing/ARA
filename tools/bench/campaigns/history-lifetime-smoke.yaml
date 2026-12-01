@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Daniel Joppi (https://github.com/swarm-routing)
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# The change-test smoke of the 30 s dedup-history lifetime (#109, merged in
+# #111 as 274fd1d; its last open criterion: the smoke.yaml verdict lines).
+# Maintainer decision 2026-12-01 on #337 (Q2): dispatch that smoke.
+#
+# Why two arms on one commit and not #111's base and head: 274fd1d and its
+# parent build on swarm-core 501dd7e, three swarm-core majors before the
+# swarm-adapter-ns3 that benchmark-cell.yml builds today, so as a base/head
+# pair they fail check_plan_deps.py by design and may not build on today's
+# dependencies at all. The lifetime is an attribute (HistoryLifetime, core
+# Config historyLifetime, #108), so this plan isolates it on today's `main`:
+# `none` sets it to 1e9 s, past the 300 s runs, so no entry expires and the
+# four histories evict by count only, as before #111; `lifetime` is the
+# default, 30 s (fidelity "Ant and data dedup history size"). The difference
+# is #111's change on today's code.
+#
+# smoke.yaml's cells unchanged: its two families (the paper grid under random
+# waypoint at pause 30 s, and the near-static mesh at pause 300 s), ara alone,
+# seeds 1-20 paired (org rule 6), on ns3-dev `latest-optimized` resolved to
+# one digest at the first dispatch (`rolling_image: true`).
+#
+# Pre-registered here before any dispatch. `verdicts` (bench_parse --ab
+# --proto ara): lifetime minus none, paired by seed, PDR, delay99 and NRL
+# with their 95 % CIs, per family. No pass rule: a change test. Expected,
+# not gated: little change; an entry seldom outlives 64 newer ones within
+# 30 s in these cells, and most likely on the quiet mesh, where a data key
+# could otherwise meet a wrapped IP identification.
+#
+# Dependencies, as .github/workflows/benchmark-cell.yml builds them at main on
+# 2026-12-01: swarm-core=swarm-routing/swarm-adapter-ns3@36d9d75eddbd2c8489bfaba822f7abd89163463a
+# routing-bench@3d279b83392a00288050574cee4288f30205658b.
+#
+#   P=tools/bench/campaigns/history-lifetime-smoke.yaml
+#   C="python3 ../ns3-tools/python/ns3_tool/campaign.py"   # or `ns3-campaign`
+#   $C plan $P                                      # 4 jobs; dispatches nothing
+#   python3 -I tools/bench/check_plan_deps.py $P   # again right before dispatch: plan deps: ok
+#   $C dispatch $P --cap 4
+#   $C status $P --brief
+#   $C collect $P --out .campaign/histlife-smoke-1/cells
+#   python3 -I tools/bench/check_plan_deps.py $P --cells .campaign/histlife-smoke-1/cells
+#   $C verdicts $P --dir .campaign/histlife-smoke-1/cells   # lifetime - none per family
+generation: histlife-smoke-1
+ref: main
+repo: swarm-routing/ARA
+source_sha: c41b8bcc091713520d425ac33057dbb98d43f621
+workflow: benchmark-cell.yml
+program: routing-compare
+rolling_image: true
+image: ghcr.io/swarm-routing/ns3-dev:latest-optimized
+cap: 4
+control: none
+# The arms differ only in their attributes: same commit, image and seeds;
+# `plan` and `dispatch` refuse the plan if anything else differs (#89).
+isolates: args
+
+arms:
+  none: "--ns3::ara::RoutingProtocol::HistoryLifetime=1e9"
+  lifetime: ""
+
+cells:
+  grid-rwp: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: "--scenario=paper --nNodes=50 --time=300 --areaX=1500 --areaY=300 --speed=20 --pause=30 --range=300 --propagation=range --mobility=rwp --transport=udp --diag --firstRun=1 --runs=20 --protocols=ara"}}
+  static-mesh: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: "--scenario=paper --nNodes=50 --time=300 --areaX=1500 --areaY=300 --speed=20 --pause=300 --range=300 --propagation=range --mobility=rwp --transport=udp --diag --firstRun=1 --runs=20 --protocols=ara"}}
+
+jobs:
+  - {arms: [none, lifetime], cells: "*"}
