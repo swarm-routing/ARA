@@ -5,10 +5,13 @@ page follows it, and `core/test/test-ant-codec.cc` ("ant codec: the bytes of
 wire version 1") pins the bytes below as literals, so the page, the header
 and the test change together or a test fails.
 
-**Status: a description, with a proposal.** The layout is what `main` ships.
-The stability statement at the end is proposed for v1.0.0
-([#83](https://github.com/swarm-routing/ARA/issues/83)) and not yet accepted
-by the maintainer ([#338](https://github.com/swarm-routing/ARA/issues/338)).
+**Status: a description, and the accepted v1.0.0 contract.** The layout is
+what `main` ships. The stability statement at the end is the wire contract of
+v1.0.0 ([#83](https://github.com/swarm-routing/ARA/issues/83)), accepted by
+the maintainer on 2026-12-01
+([#338](https://github.com/swarm-routing/ARA/issues/338#issuecomment-7296872577)).
+It binds from the v1.0.0 release on, which is cut on the maintainer's request
+only; until then the 0.x rule of [api-policy.md](api-policy.md) holds.
 
 ## The ant header, wire version 1
 
@@ -88,7 +91,7 @@ changing a field, its order, its width or its units bumps that byte. A node
 drops an ant whose version it does not know. `kAntWireVersion` has been 1
 since v0.1.0.
 
-## Proposed for v1.0.0 (not yet accepted)
+## The v1.0.0 contract (accepted 2026-12-01)
 
 From v1.0.0 on:
 
@@ -96,12 +99,16 @@ From v1.0.0 on:
    changes them nor reuses the number 1 for another layout.
 2. Any change to the ant's bytes takes a new version number and a major
    release, since a version 1 node drops what it cannot read.
-3. A new header (the data header of #189, if it comes) carries its own
-   version byte and its own section on this page; adding one does not change
-   the ant's version.
-4. The type values 1 (FANT) and 2 (BANT) are never renumbered. Whether a new
-   ant type may be added within version 1 is open: a version 1 decoder
-   rejects it, so the proposal is no, a new type bumps the version.
+3. A new header carries its own version byte and its own section on this
+   page; adding one does not change the ant's version. The data header of
+   [#189](https://github.com/swarm-routing/ARA/issues/189) is such a header:
+   it comes after v1.0.0, if at all, as a 1.x minor (decided on #338), since
+   ns-3 keeps `DataFlagTag` and no host reads it yet.
+4. The type values 1 (FANT) and 2 (BANT) are never renumbered, and a new ant
+   type bumps the version (so, by 2, a major): a version 1 decoder rejects a
+   type other than 1 or 2, so a new type within version 1 would be dropped by
+   v1 nodes with nothing on the wire to show why. A version 1 node reads every
+   version 1 byte.
 
 ## References
 
