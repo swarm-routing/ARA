@@ -23,7 +23,7 @@ NS3_RUN = docker run --rm -v "$(CURDIR):/src/ara:ro" -v "$(abspath $(SWARM_ADAPT
 	ns3-build-contrib --strict-warnings --quality-modules ara
 
 .DEFAULT_GOAL := help
-.PHONY: help build test lint format check clean shell ci headers org-sync-check org-tools core-test swarm-core swarm-adapter dist
+.PHONY: help build test lint format check clean shell ci headers org-sync-check org-tools core-test swarm-core swarm-adapter dist api-surface
 
 help: ## list the targets
 	@awk 'BEGIN{FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## /{printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -63,7 +63,11 @@ swarm-adapter:  # SWARM_ADAPTER_NS3, cloned at SWARM_ADAPTER_REF (ns3.yml's tag)
 headers: org-tools swarm-core ## licence headers (org rule 1)
 	"$(ORG_DIR)/tools/checks/check-headers.sh" --dual core/ --dual tools/ --core core/ --core-dep "$(SWARM_CORE_SRC)/core" .
 
-check: lint test headers org-sync-check ## everything CI gates on
+api-surface: ## the API record (docs/api-surface.txt) matches the source; `python3 -I tools/api_surface.py generate` rewrites it
+	python3 -I tools/api_surface.py --self-test
+	python3 -I tools/api_surface.py check
+
+check: lint test headers org-sync-check api-surface ## everything CI gates on
 
 ci: check ## exactly what CI runs
 
