@@ -34,14 +34,16 @@ build: swarm-adapter ## build what this repo ships
 test: core-test swarm-adapter ## the fast tests CI runs on every PR
 	$(NS3_RUN) --test swarm-core=/src/swarm-adapter-ns3 ara=/src/ara/ns3
 
-# The org .clang-format unless this repo ships its own, as CI's format check.
+# The org .clang-format unless this repo ships its own, as CI's format check;
+# clang-format 18, as CI (CLANG_FORMAT=<binary> overrides it, e.g. a clang-format 18 under another name).
 CLANG_STYLE = $(if $(wildcard .clang-format),file,file:$(ORG_DIR)/.clang-format)
+CLANG_FORMAT ?= clang-format-18
 
 lint: org-tools ## static checks, no changes
-	git ls-files "*.h" "*.cc" "*.cpp" "*.hpp" | xargs -r clang-format-18 --style="$(CLANG_STYLE)" --dry-run --Werror
+	git ls-files "*.h" "*.cc" "*.cpp" "*.hpp" | xargs -r $(CLANG_FORMAT) --style="$(CLANG_STYLE)" --dry-run --Werror
 
 format: org-tools ## apply the formatters
-	git ls-files "*.h" "*.cc" "*.cpp" "*.hpp" | xargs -r clang-format-18 --style="$(CLANG_STYLE)" -i
+	git ls-files "*.h" "*.cc" "*.cpp" "*.hpp" | xargs -r $(CLANG_FORMAT) --style="$(CLANG_STYLE)" -i
 
 clean: ## remove build outputs
 	rm -rf build dist
