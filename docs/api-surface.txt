@@ -24,6 +24,7 @@ core/ara-config.h: ara::core::Config: Time discoveryTimeout = 2.8;
 core/ara-config.h: ara::core::Config: Time evaporationPeriod = 1.0;
 core/ara-config.h: ara::core::Config: Time historyLifetime = 30.0;
 core/ara-config.h: ara::core::Config: Time relayJitterMax = 0.010;
+core/ara-config.h: ara::core::Config: bool backtrackWithoutTrail = false;
 core/ara-config.h: ara::core::Config: bool bufferDuringDiscovery = false;
 core/ara-config.h: ara::core::Config: bool dataAsFant = false;
 core/ara-config.h: ara::core::Config: bool deterministicMath = true;
@@ -54,6 +55,7 @@ core/ara-router.h: ara::core::FailureDecision: AntDecision decision;
 core/ara-router.h: ara::core::FailureDecision: bool backtrack = false;
 core/ara-router.h: ara::core::Router: AntDecision onLocalData(NodeAddress dest);
 core/ara-router.h: ara::core::Router: AntDecision onTransitData(NodeAddress dest, NodeAddress prev = swarm::core::kInvalidAddress);
+core/ara-router.h: ara::core::Router: FailureDecision onNoTrail(const DataKey& key, NodeAddress prev);
 core/ara-router.h: ara::core::Router: FailureDecision onRouteFailure(const DataKey& key, NodeAddress failed, NodeAddress cameFrom = swarm::core::kInvalidAddress);
 core/ara-router.h: ara::core::Router: NodeAddress nextHop(NodeAddress dest);
 core/ara-router.h: ara::core::Router: NodeAddress peekNextHop(NodeAddress dest) const;
@@ -105,6 +107,7 @@ ns3/helper/ara-helper.h: ns3::AraHelper: AraHelper* Copy() const override;
 ns3/helper/ara-helper.h: ns3::AraHelper: void Install(const NodeContainer& nodes) const;
 ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol
 ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: attribute AntTtl: UintegerValue(d.antTtl); MakeUintegerChecker<uint8_t>(1)
+ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: attribute BacktrackWithoutTrail: BooleanValue(d.backtrackWithoutTrail); MakeBooleanChecker()
 ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: attribute BufferDuringDiscovery: BooleanValue(d.bufferDuringDiscovery); MakeBooleanChecker()
 ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: attribute DataAsFant: BooleanValue(d.dataAsFant); MakeBooleanChecker()
 ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: attribute Deposit: DoubleValue(d.deposit); MakeDoubleChecker<double>(positive)

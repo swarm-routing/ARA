@@ -146,4 +146,53 @@ void TestBacktrackOnADiamond(Checker& c) {
     }
 }
 
+void TestNoTrailAtARelay(Checker& c) {
+    // #282: transit data for 9 arrives from 6 at relay 5, which has no trail
+    // toward 9.
+    const DataKey key{1, 9, 17, 7};
+    Harness off(5);
+    const FailureDecision d = off.router.onNoTrail(key, 6);
+    c.check(d.decision.action == RouteAction::Drop && !d.backtrack,
+            "off (the default): no trail, dropped, as onTransitData");
+
+    Config cfg;
+    cfg.backtrackWithoutTrail = true;
+    Harness on(5, cfg);
+    const FailureDecision b = on.router.onNoTrail(key, 6);
+    c.check(b.decision.action == RouteAction::Unicast && b.decision.nextHop == 6 && b.backtrack,
+            "on: \"No other link\", back to the previous hop, flagged Backtrack");
+    c.check(!on.router.discovering(9), "a relay starts no discovery");
+    c.check(on.router.onNoTrail(key, kInvalidAddress).decision.action == RouteAction::Drop,
+            "on, with no previous hop to go back to: dropped");
+
+    Harness trailed(5, cfg);
+    trail(trailed, 9, 3, 1);  // a trail toward 9 over 3 after all
+    const FailureDecision f = trailed.router.onNoTrail(key, 6);
+    c.check(f.decision.action == RouteAction::Unicast && f.decision.nextHop == 3 && !f.backtrack,
+            "a trail after all: forwarded on it, unflagged");
+}
+
+void TestNoTrailBacktracksToTheSource(Checker& c) {
+    // The source 1 sends toward 9 over relay 5, which lost its trail: with the
+    // switch, 5 sends the packet back flagged, and 1, handling the flag as a
+    // route failure over 5 (the adapter's Backtrack branch), drops (9, 5)
+    // and, with no other trail, rediscovers.
+    Config cfg;
+    cfg.backtrackWithoutTrail = true;
+    Harness source(1, cfg);
+    trail(source, 9, 5, 1);
+    const DataKey key{1, 9, 17, 7};
+    source.router.admitData(key, kInvalidAddress);
+    Harness relay(5, cfg);
+    relay.router.admitData(key, 1);
+    const FailureDecision back = relay.router.onNoTrail(key, 1);
+    c.check(back.backtrack && back.decision.nextHop == 1, "the relay sends it back to the source");
+    const std::size_t before = source.out.size();
+    const FailureDecision at = source.router.onRouteFailure(key, 5);  // flagged, from 5
+    c.check(source.router.pheromone(9, 5) == 0.0, "the source drops its trail over the relay");
+    c.check(at.decision.action == RouteAction::Drop && source.router.discovering(9) &&
+                source.out.size() == before + 1,
+            "…and, with no other trail, starts a new discovery: one FANT");
+}
+
 }  // namespace ara::core::test

@@ -128,6 +128,15 @@ struct Config {
     /// bits on every platform and libm. Off, they call the libm-based ones;
     /// the output is then byte-identical to the code before the switch.
     bool deterministicMath = true;
+    /// Fidelity "Data packets waiting for a route": off (the default), a relay
+    /// with no trail toward a transit packet's destination drops it, and
+    /// nothing tells the hops upstream. On (a repo switch, #282; the reading
+    /// accepted 2026-11-25, the papers being silent on a relay with no trail),
+    /// the relay treats it as "No other link" ([G02] §3.3): back to the
+    /// previous hop flagged Backtrack, which drops its trail over this node and
+    /// tries another, or backtracks further, up to the source, which
+    /// rediscovers. Router::onNoTrail.
+    bool backtrackWithoutTrail = false;
 };
 
 }  // namespace ara::core

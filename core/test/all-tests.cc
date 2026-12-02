@@ -10,7 +10,7 @@ namespace ara::core::test {
 
 namespace {
 
-constexpr std::array<NamedTest, 54> kTests{{
+constexpr std::array<NamedTest, 56> kTests{{
     {"ant codec: roundtrip", TestAntRoundtrip},
     {"ant codec: the bytes of wire version 1", TestAntGoldenBytes},
     {"ant codec: the decoder fails closed", TestAntDecoderFailsClosed},
@@ -78,6 +78,9 @@ constexpr std::array<NamedTest, 54> kTests{{
      TestConstReadersWriteNothing},
     {"const readers (#346): forEachTrail and peekNextHop answer now, in order",
      TestConstReadersValues},
+    {"no trail at a relay (switch): back to the previous hop, off by default", TestNoTrailAtARelay},
+    {"no trail at a relay (switch): the source drops that trail and rediscovers",
+     TestNoTrailBacktracksToTheSource},
 }};
 
 }  // namespace
