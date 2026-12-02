@@ -5,8 +5,9 @@ name: API surface
 # The API record of docs/api-policy.md (#340): docs/api-surface.txt must be
 # what tools/api_surface.py generates from the installed headers and the ns-3
 # TypeId, and on a pull request a recorded line removed or changed since the
-# base needs a title marked breaking (`type!:`). Not a required check yet:
-# making it one is a settings change in swarm-routing/.github's templates.
+# base needs a title marked breaking (`type!:`). A required check (#337,
+# maintainer decision 2026-12-02; .github/org-sync.toml required_checks): it
+# runs on every pull request, no paths filter, and on merge_group.
 on:
   push:
     branches: [main]
