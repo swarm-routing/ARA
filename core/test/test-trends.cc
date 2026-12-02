@@ -183,7 +183,8 @@ std::unique_ptr<tb::Network<Frame>> makeNetwork(tb::Topology topology, std::uint
                                                 const Traffic& traffic) {
     auto net = std::make_unique<tb::Network<Frame>>(std::move(topology),
                                                     tb::NetworkConfig{.seed = seed}, KindOf);
-    net->install([traffic](tb::NodePorts<Frame>& p) { return std::make_unique<AraNode>(p, traffic); });
+    net->install(
+        [traffic](tb::NodePorts<Frame>& p) { return std::make_unique<AraNode>(p, traffic); });
     return net;
 }
 
@@ -222,7 +223,8 @@ void partitionStaysBounded() {
           "partition: no FANT anywhere once the last discovery's timeouts ran out");
     check(net->nodeAs<AraNode>(5).delivered == 0, "partition: nothing reaches the far side");
     check(net->nodeAs<AraNode>(0).router().pendingDiscoveries() == 0,
-          "partition: no discovery left pending at the end");}
+          "partition: no discovery left pending at the end");
+}
 
 /// The ring 0-1-2-3-4-0, node 0 sending to node 2 four packets a second for
 /// 20 s, run to 5 s; then the last link of the path the data takes is cut
@@ -276,7 +278,8 @@ void linkBreakRecovers() {
     check(fantsAfter(*net, 5.0, 0) <= 1u + static_cast<std::uint64_t>(c.maxDiscoveryRetries),
           "link break: at most one discovery's FANTs from the source after the break");
     const NodeAddress other = b.firstHop == 1 ? 4 : 1;
-    check(src.router().peekNextHop(2) == other, "link break: the source routes over its other neighbour");
+    check(src.router().peekNextHop(2) == other,
+          "link break: the source routes over its other neighbour");
 }
 
 std::uint64_t digestOf(std::uint64_t seed) {
