@@ -139,22 +139,20 @@ yet.
 ## Lint and format
 
 CI formats C++ with clang-format 18 and the org's style file, which this
-repository does not copy:
+repository does not copy. `make lint` and `make format` run the same:
+`clang-format-18` with the org's `.clang-format`, fetched with the org tools
+at the commit `.github/org-sync.lock` pins:
 
 ```bash
-curl -fsSL -o /tmp/org.clang-format https://raw.githubusercontent.com/swarm-routing/.github/main/.clang-format
-git ls-files '*.h' '*.cc' | xargs clang-format-18 --style=file:/tmp/org.clang-format --dry-run --Werror   # check
-git ls-files '*.h' '*.cc' | xargs clang-format-18 --style=file:/tmp/org.clang-format -i                  # fix
+make lint             # check, as CI's format step
+make format           # fix
 make headers          # licence headers, and core/ includes only the standard library and swarm-core's core/
 make org-sync-check   # the org-managed files match the org templates
 make check            # lint, both test levels, headers and org-sync together
 ```
 
-`make lint`, `make format` and so `make check` call plain `clang-format`
-with no style option: they match CI only when `clang-format` on your `PATH`
-is version 18 and finds the org's style file. Use the two `clang-format-18`
-commands above instead, or link `clang-format` to `clang-format-18` and copy
-the style file to `.clang-format` (not committed) before `make check`.
+Where clang-format 18 has another name (Homebrew's `llvm@18`, say), pass it:
+`make lint CLANG_FORMAT=/opt/homebrew/opt/llvm@18/bin/clang-format`.
 
 `make headers` and `make org-sync-check` fetch the org tools into
 `~/.cache/swarm-routing/`.
