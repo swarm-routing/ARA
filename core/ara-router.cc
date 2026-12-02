@@ -611,6 +611,22 @@ void Router::onDuplicateError(NodeAddress dest, NodeAddress from) {
     dropTrail(dest, from);
 }
 
+FailureDecision Router::onNoTrail(const DataKey& key, NodeAddress prev) {
+    const NodeAddress dest = key.dest;
+    age(dest);
+    // A trail after all (the caller's check ran before this ageing could
+    // not): forward as onTransitData would.
+    if (const NodeAddress hop = dataHop(dest, prev); hop != kInvalidAddress) {
+        return {decided({swarm::core::RouteAction::Unicast, hop, std::nullopt}, dest), false};
+    }
+    // #282: no trail is "No other link" ([G02] §3.3): back to the previous
+    // hop, flagged, which drops its trail over this node (onRouteFailure).
+    if (config_.backtrackWithoutTrail && prev != kInvalidAddress && prev != self_) {
+        return {decided({swarm::core::RouteAction::Unicast, prev, std::nullopt}, dest), true};
+    }
+    return {decided(AntDecision::drop(), dest), false};
+}
+
 FailureDecision Router::onRouteFailure(const DataKey& key, NodeAddress failed,
                                        NodeAddress cameFrom) {
     const NodeAddress dest = key.dest;

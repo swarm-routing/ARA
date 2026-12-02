@@ -39,6 +39,8 @@ void TestFailureTakesAnotherLink(Checker& c);
 void TestFailureBacktracks(Checker& c);
 void TestFailureAtSourceRediscovers(Checker& c);
 void TestBacktrackOnADiamond(Checker& c);
+void TestNoTrailAtARelay(Checker& c);
+void TestNoTrailBacktracksToTheSource(Checker& c);
 void TestStatisticalShares(Checker& c);
 void TestStatisticalLeavesOutThePreviousHop(Checker& c);
 void TestStatisticalOffIsUnchanged(Checker& c);

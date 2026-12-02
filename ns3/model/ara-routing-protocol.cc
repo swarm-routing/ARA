@@ -110,6 +110,14 @@ TypeId RoutingProtocol::GetTypeId() {
                               BooleanValue(d.deterministicMath),
                               MakeBooleanAccessor(&RoutingProtocol::m_deterministicMath),
                               MakeBooleanChecker())
+                .AddAttribute("BacktrackWithoutTrail",
+                              "A relay with no trail for a transit packet sends it back to the "
+                              "previous hop flagged Backtrack, as on a failed link with no other "
+                              "(core Config backtrackWithoutTrail, [G02] 3.3, #282; off: dropped "
+                              "there, the papers being silent).",
+                              BooleanValue(d.backtrackWithoutTrail),
+                              MakeBooleanAccessor(&RoutingProtocol::m_backtrackWithoutTrail),
+                              MakeBooleanChecker())
                 .AddAttribute("EvaporationRate",
                               "Evaporation rate q of eq. 2, phi := (1 - q) phi per "
                               "EvaporationPeriod, in (0, 1] (core Config evaporationRate).",
@@ -201,6 +209,7 @@ RoutingProtocol::RoutingProtocol()
       m_prioritizeAnts(false), m_dataAsFant(core::Config{}.dataAsFant),
       m_lazyDecay(core::Config{}.lazyDecay), m_minimumPheromone(core::Config{}.minimumPheromone),
       m_deterministicMath(core::Config{}.deterministicMath),
+      m_backtrackWithoutTrail(core::Config{}.backtrackWithoutTrail),
       m_evaporationRate(core::Config{}.evaporationRate),
       m_evaporationPeriod(core::Config{}.evaporationPeriod), m_deposit(core::Config{}.deposit),
       m_expiryThreshold(core::Config{}.expiryThreshold), m_antTtl(core::Config{}.antTtl),
@@ -241,6 +250,7 @@ void RoutingProtocol::DoInitialize() {
     config.lazyDecay = m_lazyDecay;
     config.minimumPheromone = m_minimumPheromone;
     config.deterministicMath = m_deterministicMath;
+    config.backtrackWithoutTrail = m_backtrackWithoutTrail;
     m_router = std::make_unique<core::Router>(
         self, config, m_clock, Rng(), Timers(), [this](const core::AntDecision& d) {
             if (d.message) {
@@ -465,6 +475,14 @@ bool RoutingProtocol::OnDataReceived(Ptr<const Packet> p, const Ipv4Header& head
     // reported by SelectNextHop next.
     if (dest == m_router->self()) {
         (void)m_router->onTransitData(dest);
+        return true;
+    }
+    // #282: a relay with no trail toward `dest` (off: the base's SelectNextHop
+    // drops the packet). On, "No other link" ([G02] §3.3): back to `prev`,
+    // flagged, and the packet goes no further here.
+    if (m_backtrackWithoutTrail && m_router->peekNextHop(dest) == swarm::core::kInvalidAddress) {
+        CarryOut(m_router->onNoTrail(KeyOf(header), ToNodeAddress(prev)), p, header);
+        return false;
     }
     return true;
 }

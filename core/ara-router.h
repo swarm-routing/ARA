@@ -148,6 +148,16 @@ public:
     /// way back; kInvalidAddress when the caller does not know.
     FailureDecision onRouteFailure(const DataKey& key, NodeAddress failed,
                                    NodeAddress cameFrom = swarm::core::kInvalidAddress);
+    /// Data packet `key`, in transit from the neighbour `prev`, finds no trail
+    /// toward its destination here (peekNextHop answers none). With
+    /// backtrackWithoutTrail (#282), "No other link" ([G02] §3.3): Unicast
+    /// back to `prev`, to be sent flagged Backtrack (backtrack = true), which
+    /// `prev` handles as onRouteFailure. Otherwise, or with no `prev`: Drop,
+    /// as onTransitData. A trail found after all (this call ages the row
+    /// first): Unicast to the hop onTransitData would choose. Reports the
+    /// decision to the observer, as onTransitData would; call one or the
+    /// other, not both.
+    FailureDecision onNoTrail(const DataKey& key, NodeAddress prev);
 
     /// The neighbour with the highest pheromone toward `dest` (ties: the
     /// lowest address), or kInvalidAddress when there is no trail. Fidelity

@@ -304,6 +304,11 @@ public:
         m_attrs.emplace_back(name, value);
         return *this;
     }
+    /// The same on node `node` alone, after the helper's attributes.
+    Chain& WithOn(uint32_t node, const std::string& name, const std::string& value) {
+        m_nodeAttrs.push_back({node, name, value});
+        return *this;
+    }
     /// The UDP payload of each data packet, in bytes (64 by default, as the
     /// benchmark's CBR); above the Wi-Fi MTU, IPv4 fragments it (#106).
     Chain& Size(uint32_t bytes) {
@@ -335,6 +340,9 @@ public:
             ara.Set(name, StringValue(value));
         }
         ara.Install(nodes);
+        for (const NodeAttr& na : m_nodeAttrs) {  // read at DoInitialize, so still in time
+            Proto(nodes.Get(na.node))->SetAttribute(na.name, StringValue(na.value));
+        }
         Ipv4AddressHelper a;
         a.SetBase("10.1.0.0", "255.255.255.0");
         Ipv4InterfaceContainer ifs = a.Assign(devs);
@@ -465,6 +473,12 @@ private:
     uint32_t m_size = 64;
     double m_dupAt = 0.0;
     std::vector<std::pair<std::string, std::string>> m_attrs;
+    struct NodeAttr {
+        uint32_t node;
+        std::string name;
+        std::string value;
+    };
+    std::vector<NodeAttr> m_nodeAttrs;
 };
 
 class ChainDeliveryTestCase : public TestCase {
@@ -914,6 +928,58 @@ private:
         BooleanValue deterministicMath;
         p->GetAttribute("DeterministicMath", deterministicMath);
         NS_TEST_EXPECT_MSG_EQ(deterministicMath.Get(), c.deterministicMath, "DeterministicMath");
+        BooleanValue backtrackWithoutTrail;
+        p->GetAttribute("BacktrackWithoutTrail", backtrackWithoutTrail);
+        NS_TEST_EXPECT_MSG_EQ(backtrackWithoutTrail.Get(), c.backtrackWithoutTrail,
+                              "BacktrackWithoutTrail");
+    }
+};
+
+/// BacktrackWithoutTrail (#282): relay 1 of the chain never holds a trail
+/// toward node 3 (PheromoneCapacity 1 there: the discovery's FANT fills its
+/// table with the trail toward node 0), while node 0 gets one over it from
+/// the BANT, which relays on reverse pointers. Off, node 1 drops every packet
+/// in silence and node 0, whose packets the MAC hands over fine, keeps
+/// reinforcing the dead trail: no FANT after the first discovery. On, node 1
+/// sends each packet back flagged Backtrack; node 0 drops its trail over node
+/// 1 and rediscovers. On a line there is no other path, so nothing is
+/// delivered either way: what the switch changes is that the failure reaches
+/// the source.
+class BacktrackWithoutTrailTestCase : public TestCase {
+public:
+    BacktrackWithoutTrailTestCase()
+        : TestCase("switch: BacktrackWithoutTrail, a relay with no trail tells the source (#282)") {
+    }
+
+private:
+    static uint32_t SourceFantsAfter(const ChainRun& r, double t) {
+        uint32_t n = 0;
+        for (const std::string& line : r.trace) {
+            const double at = std::stod(line.substr(0, line.find(' '))) * 1e-9;
+            n += at > t && line.find(" n0 tx type=1 bcast") != std::string::npos;
+        }
+        return n;
+    }
+    void DoRun() override {
+        const ChainRun off = Chain().WithOn(1, "PheromoneCapacity", "1").Run(1, 20);
+        const ChainRun on = Chain()
+                                .WithOn(1, "PheromoneCapacity", "1")
+                                .With("BacktrackWithoutTrail", "true")
+                                .Run(1, 20);
+        NS_TEST_ASSERT_MSG_EQ(off.sent, 20u, "packets sent");
+        NS_TEST_EXPECT_MSG_EQ(off.received, 0u, "off: node 1 drops everything");
+        NS_TEST_EXPECT_MSG_EQ(off.nextHop0, off.expect0,
+                              "off: node 0 keeps routing over node 1, its trail kept alive");
+        NS_TEST_EXPECT_MSG_EQ(SourceFantsAfter(off, 5.0), 0u,
+                              "off: the source never hears of it, no new discovery");
+        NS_TEST_EXPECT_MSG_EQ(on.received, 0u, "on: no other path on a line");
+        NS_TEST_EXPECT_MSG_GT(SourceFantsAfter(on, 5.0), 0u,
+                              "on: the packets come back and the source rediscovers");
+        const ChainRun again = Chain()
+                                   .WithOn(1, "PheromoneCapacity", "1")
+                                   .With("BacktrackWithoutTrail", "true")
+                                   .Run(1, 20);
+        NS_TEST_EXPECT_MSG_EQ((on.trace == again.trace), true, "seed 1 twice: identical");
     }
 };
 
@@ -1413,6 +1479,7 @@ public:
         AddTestCase(new DataAsFantTestCase, TestCase::Duration::QUICK);
         AddTestCase(new LazyDecayTestCase, TestCase::Duration::QUICK);
         AddTestCase(new MinimumPheromoneTestCase, TestCase::Duration::QUICK);
+        AddTestCase(new BacktrackWithoutTrailTestCase, TestCase::Duration::QUICK);
         AddTestCase(new PrioritizeAntsTestCase, TestCase::Duration::QUICK);
     }
 };

@@ -145,6 +145,8 @@ private:
     bool m_minimumPheromone;
     /// The DeterministicMath attribute: core Config deterministicMath (#353).
     bool m_deterministicMath;
+    /// The BacktrackWithoutTrail attribute: core Config backtrackWithoutTrail (#282).
+    bool m_backtrackWithoutTrail;
     /// With DataAsFant (#132): the sequence numbers of the FANTs onLocalData
     /// chose for this node's own packets with no trail, per destination, in
     /// order (the rest of each FANT is this node, hops 0 and AntTtl);
