@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Daniel Joppi (https://github.com/swarm-routing)
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# The A/B of the BacktrackWithoutTrail switch (#282, merged in #376 as
+# 142a27e; the reading accepted by the maintainer on 2026-11-25). One commit,
+# two arms: the switch off (the default: a relay with no trail toward a
+# transit packet's destination drops it, and nothing tells the hops upstream)
+# and on (the relay treats it as "No other link", [G02] §3.3: back to the
+# previous hop flagged Backtrack, which drops its trail over the relay and
+# takes another or backtracks further, up to the source, which rediscovers).
+#
+# The design of minimum-pheromone-ab.yaml (#335), the last switch's A/B:
+# smoke.yaml's two families (the paper grid under random waypoint at pause
+# 30 s, and the near-static mesh at pause 300 s), ara alone, seeds 1-20
+# paired (org rule 6), ns3-dev `latest-optimized` resolved to one digest at
+# the first dispatch (`rolling_image: true`), and `freeze: true` so a later
+# change to benchmark-cell.yml cannot reach the campaign (#288).
+#
+# Pre-registered here before any dispatch. What it measures (`verdicts`:
+# bench_parse --ab --proto ara): on minus off, paired by seed, PDR, delay99
+# and NRL with their 95 % CIs, per family. No pass rule: it is the switch's
+# own A/B. Expected, not gated: under mobility (grid-rwp) a relay loses its
+# trail while its upstream still acknowledges, so the switch sends those
+# packets back and the source rediscovers sooner: more FANTs (NRL up), and
+# PDR not predicted (a dropped packet at the relay either way, but later
+# packets take a fresh route instead of the dead one). On the near-static
+# mesh trails rarely vanish under a live upstream link: little change. No
+# default moves on this A/B alone: that is the maintainer's decision, on #282.
+#
+# Dependencies, as .github/workflows/benchmark-cell.yml builds them at main on
+# 2026-12-02: swarm-core=swarm-routing/swarm-adapter-ns3@81365392490ca5e796a718ce5abdbda8674fdc68
+# routing-bench@3d279b83392a00288050574cee4288f30205658b.
+#
+# freeze: true: the first dispatch runs every cell at the tag
+# campaign/bwt-ab-1. Where the token may not create tags, dispatch
+# .github/workflows/campaign-tag.yml with this generation and ref first.
+#
+#   P=tools/bench/campaigns/backtrack-without-trail-ab.yaml
+#   python3 -I tools/bench/check_plan_deps.py $P   # again right before dispatch: plan deps: ok
+#   NS3_CAMPAIGN=ns3-campaign python3 -I tools/bench/feed.py $P
+#   ns3-campaign verdicts $P --dir .campaign/bwt-ab-1/cells   # on - off per family
+generation: bwt-ab-1
+ref: main
+freeze: true
+repo: swarm-routing/ARA
+source_sha: 142a27e415544e36910eaeced2c6498848d2f439
+workflow: benchmark-cell.yml
+program: routing-compare
+rolling_image: true
+image: ghcr.io/swarm-routing/ns3-dev:latest-optimized
+cap: 4
+control: "off"
+# The arms differ only in their attributes (the switch): same commit, image and
+# seeds; `plan` and `dispatch` refuse the plan if anything else differs (#89).
+isolates: args
+
+arms:
+  "off": ""
+  "on": "--ns3::ara::RoutingProtocol::BacktrackWithoutTrail=true"
+
+cells:
+  grid-rwp: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: "--scenario=paper --nNodes=50 --time=300 --areaX=1500 --areaY=300 --speed=20 --pause=30 --range=300 --propagation=range --mobility=rwp --transport=udp --diag --firstRun=1 --runs=20 --protocols=ara"}}
+  static-mesh: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: "--scenario=paper --nNodes=50 --time=300 --areaX=1500 --areaY=300 --speed=20 --pause=300 --range=300 --propagation=range --mobility=rwp --transport=udp --diag --firstRun=1 --runs=20 --protocols=ara"}}
+
+jobs:
+  - {arms: ["off", "on"], cells: "*"}
