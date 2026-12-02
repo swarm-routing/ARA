@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Daniel Joppi (https://github.com/swarm-routing)
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# #109's change-test smoke, re-registered. history-lifetime-smoke.yaml
+# (generation histlife-smoke-1, source_sha c41b8bc) went stale before any
+# dispatch: org-bot's swarm-core pin bump (#373, 61844a6) moved
+# benchmark-cell.yml's swarm-core dependency, so its source_sha no longer pins
+# the swarm-core the cells would build (check_plan_deps.py). It stays unchanged
+# as the record. Maintainer decision 2026-12-02 on #337: re-register at
+# 61844a6, with `freeze: true` so a later pin bump cannot reach the campaign
+# (#288).
+#
+# The design is histlife-smoke-1's, unchanged. #111's own base/head pair
+# (274fd1d) predates three swarm-core majors, so the lifetime is isolated as an
+# attribute on one commit: `none` sets HistoryLifetime to 1e9 s, past the
+# 300 s runs (no entry expires; the four histories evict by count only, as
+# before #111); `lifetime` is the default, 30 s (fidelity "Ant and data dedup
+# history size"). smoke.yaml's cells: the paper grid under random waypoint at
+# pause 30 s and the near-static mesh at pause 300 s, ara alone, seeds 1-20
+# paired (org rule 6), ns3-dev `latest-optimized` resolved to one digest at
+# the first dispatch (`rolling_image: true`).
+#
+# Pre-registered before any dispatch. `verdicts`: lifetime minus none, paired
+# by seed, per family. No pass rule (a change test). Expected, not gated:
+# little change.
+#
+# Dependencies, as .github/workflows/benchmark-cell.yml builds them at main on
+# 2026-12-02: swarm-core=swarm-routing/swarm-adapter-ns3@81365392490ca5e796a718ce5abdbda8674fdc68
+# routing-bench@3d279b83392a00288050574cee4288f30205658b.
+#
+# freeze: true: the first dispatch runs every cell at the tag
+# campaign/histlife-smoke-2. Where the token may not create tags, dispatch
+# .github/workflows/campaign-tag.yml with this generation and ref first.
+#
+#   P=tools/bench/campaigns/history-lifetime-smoke-2.yaml
+#   python3 -I tools/bench/check_plan_deps.py $P   # again right before dispatch: plan deps: ok
+#   python3 -I tools/bench/feed.py $P               # dispatch, status, collect, --cells
+#   ns3-campaign verdicts $P --dir .campaign/histlife-smoke-2/cells   # lifetime - none per family
+generation: histlife-smoke-2
+ref: main
+freeze: true
+repo: swarm-routing/ARA
+source_sha: 61844a680635f92fc355e5d589ce5a2f08f11b80
+workflow: benchmark-cell.yml
+program: routing-compare
+rolling_image: true
+image: ghcr.io/swarm-routing/ns3-dev:latest-optimized
+cap: 4
+control: none
+# The arms differ only in their attributes: same commit, image and seeds;
+# `plan` and `dispatch` refuse the plan if anything else differs (#89).
+isolates: args
+
+arms:
+  none: "--ns3::ara::RoutingProtocol::HistoryLifetime=1e9"
+  lifetime: ""
+
+cells:
+  grid-rwp: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: "--scenario=paper --nNodes=50 --time=300 --areaX=1500 --areaY=300 --speed=20 --pause=30 --range=300 --propagation=range --mobility=rwp --transport=udp --diag --firstRun=1 --runs=20 --protocols=ara"}}
+  static-mesh: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: "--scenario=paper --nNodes=50 --time=300 --areaX=1500 --areaY=300 --speed=20 --pause=300 --range=300 --propagation=range --mobility=rwp --transport=udp --diag --firstRun=1 --runs=20 --protocols=ara"}}
+
+jobs:
+  - {arms: [none, lifetime], cells: "*"}
