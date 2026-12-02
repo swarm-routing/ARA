@@ -54,12 +54,16 @@ using AntDecision = swarm::core::RouteDecision<AntMessage>;
 
 /// A data packet's identity for duplicate detection: fidelity "Data packet
 /// 'sequence number' used for duplicate detection", the key (source,
-/// destination, IP protocol, IP identification) of #4 and #5.
+/// destination, IP protocol, IP identification) of #4 and #5, and the IP
+/// fragment offset (#106): the fragments of one datagram share its
+/// identification and are not duplicates of each other.
 struct DataKey {
     NodeAddress source = swarm::core::kInvalidAddress;
     NodeAddress dest = swarm::core::kInvalidAddress;
     std::uint8_t protocol = 0;
     std::uint16_t id = 0;
+    /// In bytes; 0 for an unfragmented datagram and for a first fragment.
+    std::uint16_t fragmentOffset = 0;
     auto operator<=>(const DataKey&) const = default;
 };
 

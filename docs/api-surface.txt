@@ -47,6 +47,7 @@ core/ara-router.h: ara::core: using AntDecision = swarm::core::RouteDecision<Ant
 core/ara-router.h: ara::core::DataKey: NodeAddress dest = swarm::core::kInvalidAddress;
 core/ara-router.h: ara::core::DataKey: NodeAddress source = swarm::core::kInvalidAddress;
 core/ara-router.h: ara::core::DataKey: auto operator<=>(const DataKey&) const = default;
+core/ara-router.h: ara::core::DataKey: std::uint16_t fragmentOffset = 0;
 core/ara-router.h: ara::core::DataKey: std::uint16_t id = 0;
 core/ara-router.h: ara::core::DataKey: std::uint8_t protocol = 0;
 core/ara-router.h: ara::core::FailureDecision: AntDecision decision;

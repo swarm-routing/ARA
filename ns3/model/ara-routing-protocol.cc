@@ -414,9 +414,12 @@ namespace {
 
 core::DataKey KeyOf(const Ipv4Header& header) {
     // Fidelity "Data packet 'sequence number' used for duplicate detection":
-    // (source, destination, IP protocol, IP identification), #4 and #5.
+    // (source, destination, IP protocol, IP identification), #4 and #5, and
+    // the fragment offset: each fragment of a datagram is routed on its own
+    // and is no duplicate of another (#106).
     return core::DataKey{ToNodeAddress(header.GetSource()), ToNodeAddress(header.GetDestination()),
-                         header.GetProtocol(), header.GetIdentification()};
+                         header.GetProtocol(), header.GetIdentification(),
+                         header.GetFragmentOffset()};
 }
 
 /// A copy of `p` carrying `flag` only (a resend drops the flag it came with).

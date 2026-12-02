@@ -34,6 +34,14 @@ void TestDuplicateData(Checker& c) {
                 h.router.admitData(DataKey{1, 8, 17, 100}, 2) &&
                 h.router.admitData(DataKey{2, 9, 17, 100}, 2),
             "every field of the key counts: id, protocol, destination, source");
+    // #106: the fragments of one datagram share its id; each has its offset.
+    c.check(h.router.admitData(DataKey{1, 9, 17, 100, 1480}, 2) &&
+                h.router.admitData(DataKey{1, 9, 17, 100, 2960}, 2),
+            "the fragment offset counts: later fragments of a seen datagram are admitted");
+    c.check(!h.router.admitData(DataKey{1, 9, 17, 100, 1480}, 3),
+            "the same fragment again is a loop: a duplicate");
+    c.check(!h.router.admitData(DataKey{1, 9, 17, 100, 0}, 3),
+            "offset 0 is the unfragmented datagram's key, and its first fragment's");
 
     trail(h, 1, 2, 1);
     trail(h, 1, 3, 2, 1);
