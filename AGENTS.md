@@ -38,7 +38,7 @@ results/cells/<generation>/   the raw cells of each pre-registered run, as `ns3-
 .github/workflows/core.yml   core/ alone: strict warnings, tests, ASan + UBSan, clang-tidy (org .clang-tidy, findings as errors), clang-format (check `core`)
 .github/workflows/ns3.yml    ns3/ in ns3-dev latest debug + sanitized (reusable-ns3-ci.yml; checks `ci / ns-latest debug`, `ci / ns-latest sanitized`, `ci / format`), the smoke and the determinism gate
 .github/workflows/swarm-core-pin.yml   the swarm-core pin is one SHA and current (check `swarm-core / pin`)
-.github/workflows/api-surface.yml      docs/api-surface.txt matches the source; a PR removing or changing a recorded line is titled breaking (check `api-surface`, not required)
+.github/workflows/api-surface.yml      docs/api-surface.txt matches the source; a PR removing or changing a recorded line is titled breaking (check `api-surface`, required)
 .github/workflows/benchmark-cell.yml   one benchmark cell at a pinned source_sha (reusable-benchmark-cell.yml, build mode); dispatched by ns3-campaign
 .github/workflows/campaign-tag.yml     tags a plan's ref as campaign/<generation>, for a `freeze: true` plan dispatched where the token may not create tags (#288)
 tools/api_surface.py             the API record of docs/api-policy.md: `generate` writes docs/api-surface.txt from the installed headers and the ns-3 TypeId, `check` compares (#340; --self-test; `make api-surface`)

@@ -171,6 +171,7 @@ Where clang-format 18 has another name (Homebrew's `llvm@18`, say), pass it:
 | `org-sync.yml` | `check / org-sync` | the org-managed files match the templates | yes |
 | `pr-title.yml` | `title / title` | the PR title is a lowercase Conventional Commit | yes |
 | `review-gate.yml` | `review / coderabbit` | CodeRabbit has reviewed the PR | yes |
+| `api-surface.yml` | `api-surface` | `docs/api-surface.txt` matches the source (`make api-surface`); a PR that removes or changes a recorded line is titled breaking | yes |
 | `dco.yml`, `scorecard.yml`, `sync-labels.yml` | | sign-off on outside contributions; OpenSSF Scorecard; labels | no |
 
 The required checks are the ones the `main` ruleset lists: `gh api
