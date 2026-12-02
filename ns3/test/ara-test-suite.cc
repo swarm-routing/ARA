@@ -34,6 +34,7 @@
 #include "ns3/internet-stack-helper.h"
 #include "ns3/ipv4-address-helper.h"
 #include "ns3/ipv4-header.h"
+#include "ns3/ipv4-raw-socket-factory.h"
 #include "ns3/ipv4.h"
 #include "ns3/mobility-helper.h"
 #include "ns3/mobility-model.h"
@@ -44,6 +45,7 @@
 #include "ns3/swarm-core-module.h"
 #include "ns3/swarm-lifecycle-helper.h"
 #include "ns3/test.h"
+#include "ns3/udp-header.h"
 #include "ns3/udp-socket-factory.h"
 #include "ns3/uinteger.h"
 #include "ns3/ipv4-l3-protocol.h"
@@ -302,6 +304,19 @@ public:
         m_attrs.emplace_back(name, value);
         return *this;
     }
+    /// The UDP payload of each data packet, in bytes (64 by default, as the
+    /// benchmark's CBR); above the Wi-Fi MTU, IPv4 fragments it (#106).
+    Chain& Size(uint32_t bytes) {
+        m_size = bytes;
+        return *this;
+    }
+    /// At `at` seconds, node 0 sends one datagram twice with the same IPv4
+    /// identification (a raw socket writing its own header): the second copy
+    /// is the loop [G02] §3.2 detects (#106).
+    Chain& DuplicateAt(double at) {
+        m_dupAt = at;
+        return *this;
+    }
     /// `observe` connects the router observer's trace sources, which must not
     /// change the run (org rule 5). `buffer` sets BufferDuringDiscovery;
     /// `extra` runs that much longer after the last packet.
@@ -353,6 +368,12 @@ public:
         for (uint32_t k = 0; k < packets; ++k) {
             Simulator::Schedule(Seconds(1.0 + 0.5 * k), &Chain::Send, this);
         }
+        if (m_dupAt > 0.0) {
+            m_raw = Socket::CreateSocket(nodes.Get(0), Ipv4RawSocketFactory::GetTypeId());
+            m_raw->SetAttribute("IpHeaderInclude", BooleanValue(true));
+            m_srcAddr = ifs.GetAddress(0);
+            Simulator::Schedule(Seconds(m_dupAt), &Chain::SendDuplicates, this);
+        }
         if (moveAt > 0.0) {  // the destination walks out of every node's range
             Ptr<Node> dst = nodes.Get(3);
             Simulator::Schedule(Seconds(moveAt), [dst]() {
@@ -371,6 +392,7 @@ public:
         m_run.fantName = ara.KindName(static_cast<uint8_t>(AntType::Forward));
         m_run.bantName = ara.KindName(static_cast<uint8_t>(AntType::Backward));
         m_src = nullptr;
+        m_raw = nullptr;
         Simulator::Destroy();
         return m_run;
     }
@@ -403,7 +425,28 @@ private:
     }
     void Send() {
         ++m_run.sent;
-        m_src->SendTo(Create<Packet>(64), 0, InetSocketAddress(m_dst, kDataPort));
+        m_src->SendTo(Create<Packet>(m_size), 0, InetSocketAddress(m_dst, kDataPort));
+    }
+    /// Two copies of one UDP datagram to the sink, with one identification
+    /// that no socket of the run uses.
+    void SendDuplicates() {
+        for (int copy = 0; copy < 2; ++copy) {
+            Ptr<Packet> p = Create<Packet>(m_size);
+            UdpHeader udp;
+            udp.SetSourcePort(49999);
+            udp.SetDestinationPort(kDataPort);
+            p->AddHeader(udp);
+            Ipv4Header ip;
+            ip.SetSource(m_srcAddr);
+            ip.SetDestination(m_dst);
+            ip.SetProtocol(17);  // UDP (IANA); UdpL4Protocol::PROT_NUMBER is deprecated in ns-3.49
+            ip.SetTtl(64);
+            ip.SetIdentification(4242);
+            ip.SetPayloadSize(p->GetSize());
+            p->AddHeader(ip);
+            ++m_run.sent;
+            m_raw->SendTo(p, 0, InetSocketAddress(m_dst, 0));
+        }
     }
     void Receive(Ptr<Socket> s) {
         while (Ptr<Packet> p = s->Recv()) {
@@ -416,7 +459,11 @@ private:
 
     ChainRun m_run;
     Ptr<Socket> m_src;
+    Ptr<Socket> m_raw;
     Ipv4Address m_dst;
+    Ipv4Address m_srcAddr;
+    uint32_t m_size = 64;
+    double m_dupAt = 0.0;
     std::vector<std::pair<std::string, std::string>> m_attrs;
 };
 
@@ -509,6 +556,52 @@ private:
             fantsAfter += t > 5.25 && line.find(" n0 tx type=1 bcast") != std::string::npos;
         }
         NS_TEST_EXPECT_MSG_GT(fantsAfter, 0u, "the source started a new discovery");
+    }
+};
+
+/// #106: a datagram above the Wi-Fi MTU (2296 B) leaves node 0 as two IPv4
+/// fragments with one identification. Every relay and the destination see
+/// each fragment as a data packet; the second must not be taken for a loop.
+class FragmentTestCase : public TestCase {
+public:
+    FragmentTestCase()
+        : TestCase("adapter: the fragments of one datagram are no duplicate (#106)") {}
+
+private:
+    void DoRun() override {
+        const ChainRun r = Chain().Size(4000).Run(1, 20, true);
+        NS_TEST_ASSERT_MSG_EQ(r.sent, 20u, "datagrams sent");
+        NS_TEST_EXPECT_MSG_EQ(r.received, 19u,
+                              "every datagram after the discovery reassembled and delivered");
+        NS_TEST_EXPECT_MSG_EQ(r.routeRemoves, 0u, "no trail dropped by a fragment");
+        NS_TEST_EXPECT_MSG_EQ(r.nextHop0, r.expect0, "node 0 routes to node 3 over node 1");
+        NS_TEST_EXPECT_MSG_EQ(r.nextHop1, r.expect1, "node 1 routes to node 3 over node 2");
+    }
+};
+
+/// [G02] §3.2 in the adapter: a data packet seen twice is a loop. Node 1
+/// admits the first copy and sends the second back to node 0 flagged
+/// DUPLICATE_ERROR (OnDataReceived's admitData refusal); node 0, on that flag,
+/// deactivates its link to node 1 (the DuplicateError branch). The first copy
+/// is still delivered.
+class DuplicateErrorTestCase : public TestCase {
+public:
+    DuplicateErrorTestCase()
+        : TestCase("adapter: a duplicate goes back with DUPLICATE_ERROR and drops that link "
+                   "([G02] §3.2)") {}
+
+private:
+    void DoRun() override {
+        // Six datagrams at 1.0 .. 3.5 s lay the trail; the two copies go at 4.5 s.
+        const ChainRun r = Chain().DuplicateAt(4.5).Run(1, 6, true, 0.0, false, 1.0);
+        NS_TEST_ASSERT_MSG_EQ(r.sent, 8u, "six datagrams and the two copies");
+        NS_TEST_EXPECT_MSG_EQ(r.received, 6u,
+                              "five datagrams after the discovery, and one copy: the other is "
+                              "refused at node 1");
+        NS_TEST_EXPECT_MSG_EQ(r.nextHop0, Ipv4Address(),
+                              "node 0 deactivated its link to node 1, its only trail");
+        NS_TEST_EXPECT_MSG_EQ(r.nextHop1, r.expect1, "node 1 keeps its trail over node 2");
+        NS_TEST_EXPECT_MSG_GT(r.routeRemoves, 0u, "the observer heard the trail removed");
     }
 };
 
@@ -1304,6 +1397,8 @@ public:
         AddTestCase(new ChainDeliveryTestCase, TestCase::Duration::QUICK);
         AddTestCase(new MaintenanceTestCase, TestCase::Duration::QUICK);
         AddTestCase(new BacktrackTestCase, TestCase::Duration::QUICK);
+        AddTestCase(new FragmentTestCase, TestCase::Duration::QUICK);
+        AddTestCase(new DuplicateErrorTestCase, TestCase::Duration::QUICK);
         AddTestCase(new BufferTestCase, TestCase::Duration::QUICK);
         AddTestCase(new DeterminismTestCase, TestCase::Duration::QUICK);
         AddTestCase(new ObserverTestCase, TestCase::Duration::QUICK);
