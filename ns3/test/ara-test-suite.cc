@@ -46,7 +46,6 @@
 #include "ns3/swarm-lifecycle-helper.h"
 #include "ns3/test.h"
 #include "ns3/udp-header.h"
-#include "ns3/udp-l4-protocol.h"
 #include "ns3/udp-socket-factory.h"
 #include "ns3/uinteger.h"
 #include "ns3/ipv4-l3-protocol.h"
@@ -440,7 +439,7 @@ private:
             Ipv4Header ip;
             ip.SetSource(m_srcAddr);
             ip.SetDestination(m_dst);
-            ip.SetProtocol(UdpL4Protocol::PROT_NUMBER);
+            ip.SetProtocol(17);  // UDP (IANA); UdpL4Protocol::PROT_NUMBER is deprecated in ns-3.49
             ip.SetTtl(64);
             ip.SetIdentification(4242);
             ip.SetPayloadSize(p->GetSize());
