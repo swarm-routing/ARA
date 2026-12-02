@@ -161,9 +161,16 @@ if(ARA_CORE_TESTS)
   target_link_libraries(ara_core_contract PRIVATE ara_core)
   target_compile_options(ara_core_contract PRIVATE ${ARA_WARNINGS})
 
+  # Algorithmic trends on swarm-core's discrete-event testbench (#151):
+  # header-only, testbench/swarm-testbench.h, ctest only like the contract suite.
+  add_executable(ara_core_trends test/test-trends.cc)
+  target_link_libraries(ara_core_trends PRIVATE ara_core)
+  target_compile_options(ara_core_trends PRIVATE ${ARA_WARNINGS})
+
   enable_testing()
   add_test(NAME ara-core COMMAND ara_core_tests)
   add_test(NAME ara-core-contract COMMAND ara_core_contract)
+  add_test(NAME ara-core-trends COMMAND ara_core_trends)
 endif()
 
 if(ARA_CORE_BENCH)
