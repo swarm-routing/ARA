@@ -51,7 +51,8 @@ tools/bench/campaigns/   campaign plans: smoke.yaml (the change-test smoke again
                          ab-2003b.yaml (OneRetryOnFailure, PrioritizeAnts and DataAsFant, alone, on the buffer, together, #137, #138, #132; ab-2003-2's default and buf cells reused),
                          anchor-2003.yaml (the 2003 anchor, #125: ARA 2003 against AODV, [GS03] §5.3's trend, Broch's traffic; reading accepted 2026-11-25; freeze: true),
                          minimum-pheromone-ab.yaml (MinimumPheromone off vs on at a197dbc, smoke.yaml's families, #335),
-                         history-lifetime-smoke.yaml (#109's smoke: HistoryLifetime 1e9 s vs the 30 s default at c41b8bc, smoke.yaml's cells)
+                         history-lifetime-smoke.yaml (#109's smoke: HistoryLifetime 1e9 s vs the 30 s default at c41b8bc, smoke.yaml's cells;
+                         stale before dispatch after the pin bump #373, kept as the record), history-lifetime-smoke-2.yaml (the same design at 61844a6, freeze: true)
 ```
 
 ## Build & verify
