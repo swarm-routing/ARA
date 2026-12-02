@@ -290,7 +290,9 @@ std::uint64_t digestOf(std::uint64_t seed) {
 }
 
 void sameSeedSameDigest() {
-    check(digestOf(1) == digestOf(1), "determinism: one seed and script, one digest");
+    const std::uint64_t first = digestOf(1);
+    const std::uint64_t second = digestOf(1);  // a second, independent run
+    check(first == second, "determinism: one seed and script, one digest");
 }
 
 }  // namespace
