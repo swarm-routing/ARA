@@ -1,3 +1,18 @@
+## v1.0.0 (2026-12-04)
+### Release status
+
+v1.0.0 freezes ARA's wire format and its API (#83). From this release on, the ant header's wire format, as `docs/wire-format.md` describes it at the tag, and the `core/` and ns-3 module surface recorded in `docs/api-surface.txt` change only under `docs/api-policy.md`: a breaking change is a new major. Of the three gates of org golden rule 6, two are passed: the fidelity sheet against its sources (`docs/fidelity.md`) and the per-PR delivery smoke. The anchor is closed by written infeasibility verdicts, not a pass. Neither the 2002 anchor (`docs/benchmarks/v0.2.0-anchor.md`) nor the 2003 anchor (`docs/benchmarks/v0.3.0-anchor.md`) reproduces its paper's delivery trend against AODV. Both pass routing load. ARA's numbers are therefore not presented as a reproduction of either paper. The ant header reserves no room for authentication. Security comes in a later release, planned for every protocol of the org (swarm-routing/.github#272). A secure profile that changes the wire format takes a new version byte (org rule 3) and is a new major of ARA (maintainer decision 2026-12-04, #83). It builds on the latest swarm-core release, the one `swarm-core.lock` names at the tag. It ships `core/` (MIT OR GPL-2.0-only, with `core/LICENSE`), the ns-3 contrib module `ara` (`ns3/`, GPL-2.0-only) and `docs/`, as they stand on `main` at the release commit.
+
+
+### Feat
+
+- **protocol**: backtrackWithoutTrail, a default-off switch: a relay with no trail tells the source (#376)
+- **tools**: generate and check the api record of the v1.0.0 api policy (#369)
+
+### Fix
+
+- **adapter**: key duplicate detection by fragment offset, so a fragment is no loop (#372)
+
 ## v0.5.0 (2026-11-30)
 
 ### Feat
