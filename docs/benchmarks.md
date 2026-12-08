@@ -5,6 +5,16 @@ recorded in [swarm-routing/benchmarks](https://github.com/swarm-routing/benchmar
 (its ADR-0002). Each page below is a pre-registered run, its verdict, and its
 raw cells in `results/cells/<generation>/`.
 
+Since 2026-12-08 every registered or published campaign runs on the org's
+shared pins: ns3-dev 3.49-optimized by digest (`adf4c85`) and routing-bench at
+swarm-routing/sim-tools `5c2e6b9` (maintainer decision,
+swarm-routing/.github#1197). The v0.2.0 and v0.3.0 anchor verdicts below were
+read on ns3-dev 3.48-optimized (`fb7596b`) with routing-bench `3d279b8`; they
+keep their record as run, and each needs one confirmation run on the shared
+pins, under the cross-image rule in AntHocNet `docs/benchmarks/methodology.md`,
+before it counts as a release result
+([#397](https://github.com/swarm-routing/ARA/issues/397)).
+
 | Page | What it is | Verdict |
 |---|---|---|
 | [v0.2.0 anchor](benchmarks/v0.2.0-anchor.md) | The paper's trend ([G02] §4.2), ARA minus AODV, 4 pause times × 20 paired seeds; the default and `BufferDuringDiscovery` on; the switch's A/B | **misses**: written infeasibility verdict ([#5](https://github.com/swarm-routing/ARA/issues/5)) |

@@ -131,7 +131,12 @@ run here, released versions in swarm-routing/benchmarks (its ADR-0002).
 swarm-routing/.github's `reusable-benchmark-cell.yml` in build mode: each cell
 checks out its `source_sha`, builds `ara` with swarm-core at
 the commit `swarm-core.lock` names and routing-bench at a pinned ns3-tools commit on the ns3-dev
-image given by digest, and runs `routing-compare`. Campaign plans live in
+image given by digest, and runs `routing-compare`. Every new campaign uses the
+org's shared pins (maintainer decision 2026-12-08, swarm-routing/.github#1197):
+ns3-dev 3.49-optimized by digest (`sha256:adf4c85…`, the image `smoke.yaml`
+names) and routing-bench at swarm-routing/sim-tools `5c2e6b9` (the NS3-001 AODV
+guard); the 3.48 anchors below keep their record as run and wait on one
+confirmation run on these pins (#397, `docs/benchmarks.md`). Campaign plans live in
 `tools/bench/campaigns/` and run through `ns3-campaign` (swarm-routing/ns3-tools
 `python/ns3_tool/change_plan.py`; its docstring is the plan format).
 `smoke.yaml` is the change-test smoke: ARA at a PR's head against its base,
