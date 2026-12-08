@@ -1,0 +1,441 @@
+# anchor-3-confirm campaign anchor-p30-anchor-3-confirm: 2 run(s): 48140870885 (ara/anchor-p30-s1) / 48140961205 (ara/anchor-p30-s11); ref main; source_sha 18cbceb5c61a5a75a0f5a5372d12da9e4f750d26
+##CONFIG## scenario=paper nNodes=50 time=900 runs=10 firstRun=1 areaX=1500 areaY=300 speed=10 pause=30 range=300 propagation=range mobility=rwp transport=udp flows=10 cbrBps=512 offTime=0 rateManager=constant2 protocols=ara,aodv isolateArms=1
+##DROPID## 1 ara hopTx=16159 hopRx=14868 ackedHops=14868 macDrops=216 reinjected=0 macTerminal=216 macLost=216 queue=0 hopLoss=1291 overlap=-1075 unackedRx=0 hopsMean=2.1648 hopsN=6479 hopsDup=0
+# diag ara seed=1 pdr=81.04 firstDeliveryS=28.46 ctrlTx=12361 setupMedS=2.03 setupMaxS=3.03 flowsNoDelivery=0
+##RUN## 1 ara 81.0 2.5 21.5 5.30 1.91 0.94 1.5 inf 0.9125
+##AIR## 1 ara 27.064 316.637 206.154 1.2219
+##ENERGY## 1 ara 36856.428 5.688598 1.1111e-02 0.148
+##GOODPUT## 1 ara 3.686
+##ROUTE## 1 ara 2.0285 3.0271 0 0.03107 15.000 201 2.1648 2.1648
+##PERF## paper ara 1 8.691 8.692 8372807 48916
+##DROPID## 2 ara hopTx=17275 hopRx=16156 ackedHops=16156 macDrops=251 reinjected=0 macTerminal=251 macLost=251 queue=0 hopLoss=1119 overlap=-868 unackedRx=0 hopsMean=2.2084 hopsN=6536 hopsDup=0
+# diag ara seed=2 pdr=83.25 firstDeliveryS=24.37 ctrlTx=13604 setupMedS=2.02 setupMaxS=29.03 flowsNoDelivery=0
+##RUN## 2 ara 83.3 2.7 19.5 5.34 2.08 1.38 1.5 inf 0.9954
+##AIR## 2 ara 29.506 337.380 219.583 1.3033
+##ENERGY## 2 ara 36861.606 5.639781 1.1015e-02 0.127
+##GOODPUT## 2 ara 3.718
+##ROUTE## 2 ara 2.0165 29.0280 0 0.03509 14.000 229 2.2084 2.2084
+##PERF## paper ara 2 9.416 9.417 8936861 50068
+##DROPID## 3 ara hopTx=17156 hopRx=15044 ackedHops=15044 macDrops=299 reinjected=0 macTerminal=299 macLost=299 queue=0 hopLoss=2112 overlap=-1813 unackedRx=0 hopsMean=2.2992 hopsN=5920 hopsDup=0
+# diag ara seed=3 pdr=70.89 firstDeliveryS=4.52 ctrlTx=12823 setupMedS=2.01 setupMaxS=57.02 flowsNoDelivery=0
+##RUN## 3 ara 70.9 2.9 22.5 4.84 2.17 1.42 2.5 inf 1.0359
+##AIR## 3 ara 28.390 319.669 209.455 1.2389
+##ENERGY## 3 ara 36883.664 6.230349 1.2169e-02 0.207
+##GOODPUT## 3 ara 3.368
+##ROUTE## 3 ara 2.0109 57.0246 0 0.03926 13.000 232 2.2992 2.2992
+##PERF## paper ara 3 9.083 9.084 8571536 50964
+##DROPID## 4 ara hopTx=14553 hopRx=12726 ackedHops=12726 macDrops=162 reinjected=0 macTerminal=162 macLost=162 queue=0 hopLoss=1827 overlap=-1665 unackedRx=0 hopsMean=2.0619 hopsN=5589 hopsDup=0
+# diag ara seed=4 pdr=72.25 firstDeliveryS=51.15 ctrlTx=8930 setupMedS=2.02 setupMaxS=12.03 flowsNoDelivery=0
+##RUN## 4 ara 72.2 3.7 18.5 4.57 1.60 2.58 1.5 inf 0.7642
+##AIR## 4 ara 21.689 255.728 167.306 0.9883
+##ENERGY## 4 ara 36841.965 6.591871 1.2875e-02 0.146
+##GOODPUT## 4 ara 3.180
+##ROUTE## 4 ara 2.0178 12.0292 0 0.02545 19.000 142 2.0619 2.0619
+##PERF## paper ara 4 7.145 7.146 6916702 50964
+##DROPID## 5 ara hopTx=20782 hopRx=19260 ackedHops=19260 macDrops=318 reinjected=0 macTerminal=318 macLost=318 queue=0 hopLoss=1522 overlap=-1204 unackedRx=0 hopsMean=2.5046 hopsN=6561 hopsDup=0
+# diag ara seed=5 pdr=80.37 firstDeliveryS=6.99 ctrlTx=14157 setupMedS=2.02 setupMaxS=244.00 flowsNoDelivery=0
+##RUN## 5 ara 80.4 3.3 21.5 5.37 2.16 1.38 2.5 inf 1.0320
+##AIR## 5 ara 33.416 376.708 241.021 1.4470
+##ENERGY## 5 ara 36866.435 5.619027 1.0975e-02 0.187
+##GOODPUT## 5 ara 3.732
+##ROUTE## 5 ara 2.0170 244.0027 0 0.03740 16.000 245 2.5046 2.5046
+##PERF## paper ara 5 10.499 10.500 10079626 54164
+##DROPID## 6 ara hopTx=17979 hopRx=16544 ackedHops=16543 macDrops=244 reinjected=0 macTerminal=244 macLost=243 queue=0 hopLoss=1435 overlap=-1192 unackedRx=1 hopsMean=2.3792 hopsN=6432 hopsDup=0
+# diag ara seed=6 pdr=78.88 firstDeliveryS=28.58 ctrlTx=12830 setupMedS=3.01 setupMaxS=650.02 flowsNoDelivery=0
+##RUN## 6 ara 78.9 3.7 25.5 5.26 1.99 2.47 2.5 inf 0.9540
+##AIR## 6 ara 29.669 334.601 216.030 1.2896
+##ENERGY## 6 ara 36855.871 5.730079 1.1192e-02 0.195
+##GOODPUT## 6 ara 3.659
+##ROUTE## 6 ara 3.0107 650.0202 0 0.03613 15.000 232 2.3792 2.3792
+##PERF## paper ara 6 9.460 9.461 8978226 54164
+##DROPID## 7 ara hopTx=17744 hopRx=16622 ackedHops=16621 macDrops=241 reinjected=0 macTerminal=241 macLost=240 queue=0 hopLoss=1122 overlap=-882 unackedRx=1 hopsMean=2.3235 hopsN=6766 hopsDup=0
+# diag ara seed=7 pdr=83.69 firstDeliveryS=24.59 ctrlTx=13225 setupMedS=2.03 setupMaxS=3.03 flowsNoDelivery=0
+##RUN## 7 ara 83.7 2.7 18.5 5.53 1.95 1.10 1.5 inf 0.9348
+##AIR## 7 ara 29.511 336.926 218.301 1.2994
+##ENERGY## 7 ara 36852.926 5.446782 1.0638e-02 0.165
+##GOODPUT## 7 ara 3.849
+##ROUTE## 7 ara 2.0307 3.0299 0 0.03360 15.000 227 2.3235 2.3235
+##PERF## paper ara 7 9.532 9.532 8985416 54164
+##DROPID## 8 ara hopTx=19059 hopRx=18220 ackedHops=18219 macDrops=327 reinjected=0 macTerminal=327 macLost=326 queue=0 hopLoss=839 overlap=-513 unackedRx=1 hopsMean=2.3876 hopsN=6976 hopsDup=0
+# diag ara seed=8 pdr=87.24 firstDeliveryS=17.22 ctrlTx=17223 setupMedS=2.03 setupMaxS=3.02 flowsNoDelivery=0
+##RUN## 8 ara 87.2 3.0 20.5 5.70 2.47 1.62 1.5 inf 1.1808
+##AIR## 8 ara 35.237 385.267 247.124 1.4836
+##ENERGY## 8 ara 36867.671 5.284930 1.0322e-02 0.193
+##GOODPUT## 8 ara 3.969
+##ROUTE## 8 ara 2.0313 3.0248 0 0.04134 12.000 288 2.3876 2.3876
+##PERF## paper ara 8 11.041 11.042 10188687 58772
+##DROPID## 9 ara hopTx=18360 hopRx=16654 ackedHops=16654 macDrops=217 reinjected=0 macTerminal=217 macLost=217 queue=0 hopLoss=1706 overlap=-1489 unackedRx=0 hopsMean=2.3047 hopsN=6341 hopsDup=0
+# diag ara seed=9 pdr=76.23 firstDeliveryS=7.44 ctrlTx=11800 setupMedS=2.04 setupMaxS=508.01 flowsNoDelivery=0
+##RUN## 9 ara 76.2 2.6 20.5 5.19 1.86 0.94 2.5 inf 0.8900
+##AIR## 9 ara 28.332 321.016 206.164 1.2345
+##ENERGY## 9 ara 36854.234 5.812054 1.1352e-02 0.183
+##GOODPUT## 9 ara 3.607
+##ROUTE## 9 ara 2.0389 508.0104 0 0.03175 14.000 201 2.3047 2.3047
+##PERF## paper ara 9 9.293 9.294 8649892 58772
+##DROPID## 10 ara hopTx=15856 hopRx=15168 ackedHops=15168 macDrops=238 reinjected=0 macTerminal=238 macLost=238 queue=0 hopLoss=688 overlap=-450 unackedRx=0 hopsMean=2.1183 hopsN=6619 hopsDup=0
+# diag ara seed=10 pdr=85.72 firstDeliveryS=21.61 ctrlTx=12794 setupMedS=2.02 setupMaxS=7.02 flowsNoDelivery=0
+##RUN## 10 ara 85.7 2.5 18.5 5.41 1.93 1.17 1.5 inf 0.9244
+##AIR## 10 ara 27.891 326.529 212.599 1.2600
+##ENERGY## 10 ara 36853.635 5.567855 1.0875e-02 0.275
+##GOODPUT## 10 ara 3.765
+##ROUTE## 10 ara 2.0245 7.0204 0 0.03420 13.000 226 2.1183 2.1183
+##PERF## paper ara 10 9.403 9.404 8641212 58772
+##DROPID## 1 aodv hopTx=15309 hopRx=14608 ackedHops=14606 macDrops=498 reinjected=0 macTerminal=498 macLost=496 queue=0 hopLoss=701 overlap=-205 unackedRx=2 pqSilent=0 pqEcb=10 hopsMean=1.9255 hopsN=7117 hopsDup=0
+# diag aodv seed=1 pdr=89.02 firstDeliveryS=29.09 ctrlTx=370115 setupMedS=1.63 setupMaxS=3.25 flowsNoDelivery=0
+##RUN## 1 aodv 89.0 31.7 491.5 5.82 52.00 48.14 2.5 inf 27.0233
+##AIR## 1 aodv 405.716 3702.089 3452.670 16.8011
+##ENERGY## 1 aodv 37418.062 5.257561 1.0269e-02 1.213
+##GOODPUT## 1 aodv 4.049
+##ROUTE## 1 aodv 1.6346 3.2526 0 0.15309 4.000 1088 1.9255 1.9255
+##PERF## paper aodv 1 137.628 137.640 120054072 112528
+##DROPID## 2 aodv hopTx=16414 hopRx=15777 ackedHops=15777 macDrops=437 reinjected=0 macTerminal=437 macLost=437 queue=0 hopLoss=637 overlap=-200 unackedRx=0 pqSilent=0 pqEcb=0 hopsMean=2.0881 hopsN=6980 hopsDup=0
+# diag aodv seed=2 pdr=88.91 firstDeliveryS=23.03 ctrlTx=376655 setupMedS=1.67 setupMaxS=16.09 flowsNoDelivery=0
+##RUN## 2 aodv 88.9 26.8 439.5 5.71 53.96 41.45 2.5 inf 28.0790
+##AIR## 2 aodv 414.201 3732.099 3464.634 16.9132
+##ENERGY## 2 aodv 37420.398 5.361088 1.0471e-02 1.076
+##GOODPUT## 2 aodv 3.971
+##ROUTE## 2 aodv 1.6689 16.0900 0 0.17389 4.000 1212 2.0881 2.0881
+##PERF## paper aodv 2 142.912 142.926 121479566 113808
+##DROPID## 3 aodv hopTx=17390 hopRx=16746 ackedHops=16745 macDrops=429 reinjected=0 macTerminal=429 macLost=428 queue=0 hopLoss=644 overlap=-216 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.0377 hopsN=7514 hopsDup=0
+# diag aodv seed=3 pdr=89.98 firstDeliveryS=3.52 ctrlTx=360019 setupMedS=1.05 setupMaxS=27.01 flowsNoDelivery=0
+##RUN## 3 aodv 90.0 23.8 383.5 6.14 47.91 37.07 2.5 inf 24.8589
+##AIR## 3 aodv 400.132 3530.681 3215.693 15.8811
+##ENERGY## 3 aodv 37389.875 4.976028 9.7188e-03 0.975
+##GOODPUT## 3 aodv 4.275
+##ROUTE## 3 aodv 1.0452 27.0133 0 0.16538 4.000 1241 2.0377 2.0377
+##PERF## paper aodv 3 135.528 135.539 115916296 113808
+##DROPID## 4 aodv hopTx=14912 hopRx=14430 ackedHops=14430 macDrops=354 reinjected=0 macTerminal=354 macLost=354 queue=0 hopLoss=482 overlap=-128 unackedRx=0 pqSilent=0 pqEcb=0 hopsMean=1.9291 hopsN=7079 hopsDup=0
+# diag aodv seed=4 pdr=91.51 firstDeliveryS=50.15 ctrlTx=336173 setupMedS=1.32 setupMaxS=3.24 flowsNoDelivery=0
+##RUN## 4 aodv 91.5 24.9 449.5 5.79 47.49 40.76 1.5 330.5 24.7545
+##AIR## 4 aodv 369.256 3368.770 3069.715 15.1283
+##ENERGY## 4 aodv 37377.763 5.280091 1.0313e-02 0.931
+##GOODPUT## 4 aodv 4.027
+##ROUTE## 4 aodv 1.3240 3.2365 0 0.16452 4.000 1163 1.9291 1.9291
+##PERF## paper aodv 4 129.944 129.953 107581552 113808
+##DROPID## 5 aodv hopTx=18361 hopRx=17763 ackedHops=17762 macDrops=393 reinjected=0 macTerminal=393 macLost=392 queue=0 hopLoss=598 overlap=-206 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.2757 hopsN=7366 hopsDup=0
+# diag aodv seed=5 pdr=90.23 firstDeliveryS=5.99 ctrlTx=346938 setupMedS=1.05 setupMaxS=3.10 flowsNoDelivery=0
+##RUN## 5 aodv 90.2 30.3 542.5 6.02 47.10 46.31 2.5 1035.5 24.5107
+##AIR## 5 aodv 381.922 3317.284 3012.223 14.9143
+##ENERGY## 5 aodv 37368.547 5.073113 9.9084e-03 1.039
+##GOODPUT## 5 aodv 4.190
+##ROUTE## 5 aodv 1.0485 3.1039 0 0.17958 4.000 1321 2.2757 2.2757
+##PERF## paper aodv 5 132.153 132.165 108403729 114832
+##DROPID## 6 aodv hopTx=17803 hopRx=17231 ackedHops=17230 macDrops=439 reinjected=0 macTerminal=439 macLost=438 queue=0 hopLoss=572 overlap=-134 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.1431 hopsN=7346 hopsDup=0
+# diag aodv seed=6 pdr=90.09 firstDeliveryS=27.58 ctrlTx=347625 setupMedS=1.28 setupMaxS=11.03 flowsNoDelivery=0
+##RUN## 6 aodv 90.1 25.6 464.5 6.01 47.32 40.55 2.5 1063.5 24.6271
+##AIR## 6 aodv 383.939 3348.807 3041.136 15.0531
+##ENERGY## 6 aodv 37375.845 5.087918 9.9373e-03 1.113
+##GOODPUT## 6 aodv 4.179
+##ROUTE## 6 aodv 1.2771 11.0348 0 0.16589 4.000 1217 2.1431 2.1431
+##PERF## paper aodv 6 134.880 134.892 109766162 115472
+##DROPID## 7 aodv hopTx=16677 hopRx=16140 ackedHops=16139 macDrops=413 reinjected=0 macTerminal=413 macLost=412 queue=0 hopLoss=537 overlap=-125 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.0233 hopsN=7382 hopsDup=0
+# diag aodv seed=7 pdr=91.30 firstDeliveryS=22.59 ctrlTx=349232 setupMedS=2.00 setupMaxS=10.00 flowsNoDelivery=0
+##RUN## 7 aodv 91.3 25.0 399.5 6.04 47.31 39.76 2.5 328.5 24.6101
+##AIR## 7 aodv 385.192 3420.150 3122.909 15.3961
+##ENERGY## 7 aodv 37381.406 5.063859 9.8903e-03 1.199
+##GOODPUT## 7 aodv 4.200
+##ROUTE## 7 aodv 2.0018 10.0018 0 0.16332 4.000 1204 2.0233 2.0233
+##PERF## paper aodv 7 138.824 138.836 110898837 115856
+##DROPID## 8 aodv hopTx=16557 hopRx=15696 ackedHops=15695 macDrops=626 reinjected=0 macTerminal=626 macLost=625 queue=0 hopLoss=861 overlap=-236 unackedRx=1 pqSilent=0 pqEcb=20 hopsMean=2.1337 hopsN=6948 hopsDup=0
+# diag aodv seed=8 pdr=86.89 firstDeliveryS=16.51 ctrlTx=340236 setupMedS=1.06 setupMaxS=30.04 flowsNoDelivery=0
+##RUN## 8 aodv 86.9 23.3 385.5 5.68 48.97 37.14 2.5 inf 25.5042
+##AIR## 8 aodv 376.419 3300.922 2982.177 14.7989
+##ENERGY## 8 aodv 37367.578 5.378178 1.0504e-02 1.058
+##GOODPUT## 8 aodv 3.953
+##ROUTE## 8 aodv 1.0577 30.0368 0 0.17238 4.000 1196 2.1337 2.1337
+##PERF## paper aodv 8 135.567 135.580 107343132 117648
+##DROPID## 9 aodv hopTx=16877 hopRx=16251 ackedHops=16250 macDrops=527 reinjected=0 macTerminal=527 macLost=526 queue=0 hopLoss=626 overlap=-100 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.0548 hopsN=7475 hopsDup=0
+# diag aodv seed=9 pdr=89.87 firstDeliveryS=6.67 ctrlTx=362313 setupMedS=1.33 setupMaxS=3.70 flowsNoDelivery=0
+##RUN## 9 aodv 89.9 25.1 444.5 6.11 48.47 38.99 2.5 inf 25.2196
+##AIR## 9 aodv 400.976 3497.880 3206.678 15.7901
+##ENERGY## 9 aodv 37400.298 5.003384 9.7722e-03 1.030
+##GOODPUT## 9 aodv 4.252
+##ROUTE## 9 aodv 1.3337 3.7034 0 0.16624 4.000 1241 2.0548 2.0548
+##PERF## paper aodv 9 143.920 143.935 115021556 120336
+##DROPID## 10 aodv hopTx=15333 hopRx=14882 ackedHops=14879 macDrops=349 reinjected=0 macTerminal=349 macLost=346 queue=0 hopLoss=451 overlap=-105 unackedRx=3 pqSilent=0 pqEcb=0 hopsMean=1.9856 hopsN=7070 hopsDup=0
+# diag aodv seed=10 pdr=91.56 firstDeliveryS=19.61 ctrlTx=349608 setupMedS=1.01 setupMaxS=3.02 flowsNoDelivery=0
+##RUN## 10 aodv 91.6 28.2 472.5 5.78 49.45 43.59 2.5 345.5 25.7500
+##AIR## 10 aodv 385.285 3504.018 3213.344 15.7837
+##ENERGY## 10 aodv 37398.678 5.289771 1.0332e-02 1.043
+##GOODPUT## 10 aodv 4.022
+##ROUTE## 10 aodv 1.0076 3.0164 0 0.16161 4.000 1141 1.9856 1.9856
+##PERF## paper aodv 10 140.900 140.913 113359049 120336
+##MATCH## 1 ara 6479 6479 21.5 21.5
+##MATCH## 1 aodv 7117 6479 491.5 62.5
+##MATCH## 2 ara 6536 6536 19.5 19.5
+##MATCH## 2 aodv 6980 6536 439.5 83.5
+##MATCH## 3 ara 5920 5920 22.5 22.5
+##MATCH## 3 aodv 7514 5920 383.5 10.5
+##MATCH## 4 ara 5589 5589 18.5 18.5
+##MATCH## 4 aodv 7079 5589 449.5 8.5
+##MATCH## 5 ara 6561 6561 21.5 21.5
+##MATCH## 5 aodv 7366 6561 542.5 46.5
+##MATCH## 6 ara 6432 6432 25.5 25.5
+##MATCH## 6 aodv 7346 6432 464.5 38.5
+##MATCH## 7 ara 6766 6766 18.5 18.5
+##MATCH## 7 aodv 7382 6766 399.5 59.5
+##MATCH## 8 ara 6976 6948 20.5 17.5
+##MATCH## 8 aodv 6948 6948 385.5 385.5
+##MATCH## 9 ara 6341 6341 20.5 20.5
+##MATCH## 9 aodv 7475 6341 444.5 29.5
+##MATCH## 10 ara 6619 6619 18.5 18.5
+##MATCH## 10 aodv 7070 6619 472.5 76.5
+##COMMON## 1 ara 6479 5895 19.9 2.3 31.3 2.082 3.005
+##COMMON## 1 aodv 7117 5895 485.6 29.7 574.0 1.784 2.610
+##COMMON## 2 ara 6536 5974 17.9 2.4 29.3 2.138 2.952
+##COMMON## 2 aodv 6980 5974 417.1 24.5 705.6 1.933 3.008
+##COMMON## 3 ara 5920 5419 18.9 2.5 48.0 2.212 3.240
+##COMMON## 3 aodv 7514 5419 383.0 23.2 400.8 2.010 2.109
+##COMMON## 4 ara 5589 5237 16.4 3.1 41.7 1.998 3.014
+##COMMON## 4 aodv 7079 5237 415.0 21.7 572.7 1.711 2.548
+##COMMON## 5 ara 6561 6012 20.4 3.2 38.0 2.430 3.326
+##COMMON## 5 aodv 7366 6012 514.5 27.6 762.7 2.105 3.033
+##COMMON## 6 ara 6432 5866 21.8 3.0 64.1 2.247 3.753
+##COMMON## 6 aodv 7346 5866 419.7 22.7 692.5 2.016 2.645
+##COMMON## 7 ara 6766 6235 18.4 2.6 20.1 2.274 2.908
+##COMMON## 7 aodv 7382 6235 393.0 23.4 415.1 1.959 2.372
+##COMMON## 8 ara 6976 6198 18.0 2.6 29.4 2.230 3.640
+##COMMON## 8 aodv 6948 6198 353.0 20.9 730.8 1.929 3.828
+##COMMON## 9 ara 6341 5899 19.6 2.5 24.5 2.238 3.199
+##COMMON## 9 aodv 7475 5899 417.9 22.1 515.3 1.904 2.621
+##COMMON## 10 ara 6619 6174 18.6 2.4 25.3 2.059 2.946
+##COMMON## 10 aodv 7070 6174 443.9 25.4 1014.3 1.831 3.050
+AntHocNet protocol comparison (mean of 10 run(s))
+  nodes=50 time=900.000s area=1500.000x300.000m maxSpeed=10.000m/s pause=30.000s flows=10
+
+protocol        PDR%  delay(ms)  delay99(ms) thrput(kbps)     NRL  jitter(ms)  dOff50(ms)  dOff90(ms)    nrlBytes   energy(J)       J/pkt        hops        jain   jitterEq51
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ara             80.0        2.9         20.7         5.25    2.01        1.50         1.9         inf       0.962     36859.4      5.7611        2.28      0.9378       349.08
+aodv            89.9       26.5        447.3         5.91   49.00       41.38         2.4         inf      25.494     37389.8      5.1771        2.06      0.9934       271.80
+# paths ara divUsed=1.196 divMax=4.1 entropyBits=0.145 windowS=10.0 hopsMean=2.28 hopsMax=7.6
+# paths aodv divUsed=1.359 divMax=6.6 entropyBits=0.229 windowS=10.0 hopsMean=2.06 hopsMax=13.6
+# energy ara initJ=5000.0 resMinJ=4262.5 resMeanJ=4262.8 resSdJ=0.182 firstDeathS=-1.0
+# energy aodv initJ=5000.0 resMinJ=4250.1 resMeanJ=4252.2 resSdJ=1.068 firstDeathS=-1.0
+# drops ara pdr=79.95 route=3.35 queue=0.00 mac=3.12 chan=13.82 ttl=0.00 sum=100.24 other=0.00 [route: setup=- reconv=- repair=-]
+# drops aodv pdr=89.93 route=2.34 queue=0.04 mac=5.54 chan=2.06 ttl=0.04 sum=99.94 other=0.00 [route: setup=- reconv=- repair=-]
+# stddev ara pdr=5.47 delay=0.5 delay99=2.2 nrl=0.229 nrl_bytes=0.110
+# stddev aodv pdr=1.42 delay=2.8 delay99=49.7 nrl=2.282 nrl_bytes=1.184
+# reorder ara ratio=0.0000 ratioWorstFlow=0.0000 extentMean=0.00 extentMax=0.00 bufMax=0.00
+# reorder aodv ratio=0.0005 ratioWorstFlow=0.0019 extentMean=1.11 extentMax=1.40 bufMax=1.40
+##ARGS## routing-compare --scenario=paper --nNodes=50 --time=900 --areaX=1500 --areaY=300 --speed=10 --flows=10 --runs=10 --diag --protocols=ara,aodv --firstRun=1 --pause=30 --ns3::ara::RoutingProtocol::DeterministicMath=false
+##PROV## commit=18cbceb5c61a5a75a0f5a5372d12da9e4f750d26 ref=campaign/anchor-3-confirm run_id=48140870885 attempt=1 image=ghcr.io/swarm-routing/ns3-dev@sha256:adf4c856ebf6942ebf3006d1cc12e911ef36257f2cfd96492d8a7b44eeb79b6b profile=release harness=routing-compare base=ghcr.io/swarm-routing/ns3-dev:3.49-optimized-9d86ec5@sha256:adf4c856ebf6942ebf3006d1cc12e911ef36257f2cfd96492d8a7b44eeb79b6b base_tag=ghcr.io/swarm-routing/ns3-dev:3.49-optimized-9d86ec5 build_profile=optimized modules=swarm-core@8181a491cff4dbde8b0fdd7b11278fc022b0a172,routing-bench@5c2e6b93e85863f29c948f7aff0eeae46e32a251,ara@18cbceb5c61a5a75a0f5a5372d12da9e4f750d26 key=46eb72f828095decb970754f400971ff46d681870302963a7746d79d7bb348d3
+##CONFIG## scenario=paper nNodes=50 time=900 runs=10 firstRun=11 areaX=1500 areaY=300 speed=10 pause=30 range=300 propagation=range mobility=rwp transport=udp flows=10 cbrBps=512 offTime=0 rateManager=constant2 protocols=ara,aodv isolateArms=1
+##DROPID## 11 ara hopTx=16341 hopRx=14732 ackedHops=14731 macDrops=172 reinjected=0 macTerminal=172 macLost=171 queue=0 hopLoss=1609 overlap=-1438 unackedRx=1 hopsMean=2.1892 hopsN=6042 hopsDup=0
+# diag ara seed=11 pdr=76.20 firstDeliveryS=5.54 ctrlTx=9483 setupMedS=2.01 setupMaxS=3.02 flowsNoDelivery=0
+##RUN## 11 ara 76.2 2.3 19.5 4.94 1.57 0.72 2.5 inf 0.7506
+##AIR## 11 ara 24.046 266.855 175.198 1.0358
+##ENERGY## 11 ara 36851.886 6.099286 1.1913e-02 0.120
+##GOODPUT## 11 ara 3.437
+##ROUTE## 11 ara 2.0112 3.0212 0 0.02669 17.000 161 2.1892 2.1892
+##PERF## paper ara 11 7.348 7.349 7402745 46392
+##DROPID## 12 ara hopTx=18463 hopRx=16689 ackedHops=16687 macDrops=262 reinjected=0 macTerminal=262 macLost=260 queue=0 hopLoss=1774 overlap=-1514 unackedRx=2 hopsMean=2.4488 hopsN=5991 hopsDup=0
+# diag ara seed=12 pdr=72.70 firstDeliveryS=25.59 ctrlTx=14273 setupMedS=3.01 setupMaxS=3.03 flowsNoDelivery=0
+##RUN## 12 ara 72.7 3.5 22.5 4.90 2.38 2.45 2.5 inf 1.1394
+##AIR## 12 ara 31.009 355.237 230.057 1.3696
+##ENERGY## 12 ara 36862.295 6.152945 1.2017e-02 0.234
+##GOODPUT## 12 ara 3.408
+##ROUTE## 12 ara 3.0106 3.0290 0 0.03946 14.000 236 2.4488 2.4488
+##PERF## paper ara 12 9.706 9.707 9423491 52152
+##DROPID## 13 ara hopTx=19647 hopRx=17988 ackedHops=17988 macDrops=318 reinjected=0 macTerminal=318 macLost=318 queue=0 hopLoss=1659 overlap=-1341 unackedRx=0 hopsMean=2.6673 hopsN=6000 hopsDup=0
+# diag ara seed=13 pdr=75.16 firstDeliveryS=13.05 ctrlTx=17162 setupMedS=3.02 setupMaxS=3.02 flowsNoDelivery=0
+##RUN## 13 ara 75.2 3.2 22.5 4.91 2.86 1.32 2.5 inf 1.3680
+##AIR## 13 ara 35.080 397.506 258.416 1.5356
+##ENERGY## 13 ara 36865.914 6.144319 1.2001e-02 0.200
+##GOODPUT## 13 ara 3.413
+##ROUTE## 13 ara 3.0163 3.0232 0 0.04691 13.000 281 2.6673 2.6673
+##PERF## paper ara 13 11.006 11.007 10444387 55480
+##DROPID## 14 ara hopTx=16809 hopRx=15649 ackedHops=15649 macDrops=231 reinjected=0 macTerminal=231 macLost=231 queue=0 hopLoss=1160 overlap=-929 unackedRx=0 hopsMean=2.2608 hopsN=6445 hopsDup=0
+# diag ara seed=14 pdr=79.87 firstDeliveryS=7.48 ctrlTx=12269 setupMedS=2.01 setupMaxS=3.02 flowsNoDelivery=0
+##RUN## 14 ara 79.9 2.5 20.5 5.27 1.90 0.94 1.5 inf 0.9104
+##AIR## 14 ara 28.082 318.614 209.165 1.2352
+##ENERGY## 14 ara 36860.482 5.719237 1.1170e-02 0.228
+##GOODPUT## 14 ara 3.666
+##ROUTE## 14 ara 2.0105 3.0201 0 0.03279 12.000 211 2.2608 2.2608
+##PERF## paper ara 14 8.953 8.953 8596546 55480
+##DROPID## 15 ara hopTx=17570 hopRx=16353 ackedHops=16351 macDrops=283 reinjected=0 macTerminal=283 macLost=281 queue=0 hopLoss=1217 overlap=-936 unackedRx=2 hopsMean=2.2890 hopsN=6418 hopsDup=0
+# diag ara seed=15 pdr=81.07 firstDeliveryS=34.12 ctrlTx=15001 setupMedS=2.03 setupMaxS=3.02 flowsNoDelivery=0
+##RUN## 15 ara 81.1 3.8 23.5 5.25 2.34 3.09 1.5 inf 1.1179
+##AIR## 15 ara 31.401 346.947 226.060 1.3431
+##ENERGY## 15 ara 36859.891 5.743205 1.1217e-02 0.158
+##GOODPUT## 15 ara 3.651
+##ROUTE## 15 ara 2.0275 3.0158 0 0.03901 13.000 250 2.2890 2.2890
+##PERF## paper ara 15 9.799 9.799 9240229 55480
+##DROPID## 16 ara hopTx=15525 hopRx=13068 ackedHops=13068 macDrops=200 reinjected=0 macTerminal=200 macLost=200 queue=0 hopLoss=2457 overlap=-2257 unackedRx=0 hopsMean=2.2952 hopsN=4929 hopsDup=0
+# diag ara seed=16 pdr=61.57 firstDeliveryS=24.57 ctrlTx=10973 setupMedS=2.02 setupMaxS=59.03 flowsNoDelivery=0
+##RUN## 16 ara 61.6 2.6 20.5 4.03 2.23 0.95 2.5 inf 1.0647
+##AIR## 16 ara 24.264 275.135 180.153 1.0657
+##ENERGY## 16 ara 36847.800 7.475715 1.4601e-02 0.112
+##GOODPUT## 16 ara 2.804
+##ROUTE## 16 ara 2.0241 59.0256 0 0.03639 12.000 179 2.2952 2.2952
+##PERF## paper ara 16 7.810 7.810 7408861 55480
+##DROPID## 17 ara hopTx=17759 hopRx=16339 ackedHops=16339 macDrops=241 reinjected=0 macTerminal=241 macLost=241 queue=0 hopLoss=1420 overlap=-1179 unackedRx=0 hopsMean=2.2299 hopsN=6791 hopsDup=0
+# diag ara seed=17 pdr=81.34 firstDeliveryS=8.47 ctrlTx=13074 setupMedS=3.01 setupMaxS=3.04 flowsNoDelivery=0
+##RUN## 17 ara 81.3 2.9 18.5 5.55 1.93 1.46 1.5 inf 0.9207
+##AIR## 17 ara 29.112 340.646 221.678 1.3143
+##ENERGY## 17 ara 36863.222 5.428247 1.0602e-02 0.123
+##GOODPUT## 17 ara 3.863
+##ROUTE## 17 ara 3.0065 3.0351 0 0.03200 15.000 217 2.2299 2.2299
+##PERF## paper ara 17 9.463 9.463 8998793 55480
+##DROPID## 18 ara hopTx=18658 hopRx=17730 ackedHops=17729 macDrops=276 reinjected=0 macTerminal=276 macLost=275 queue=0 hopLoss=928 overlap=-653 unackedRx=1 hopsMean=2.3544 hopsN=6902 hopsDup=0
+# diag ara seed=18 pdr=86.73 firstDeliveryS=24.71 ctrlTx=14905 setupMedS=2.02 setupMaxS=3.02 flowsNoDelivery=0
+##RUN## 18 ara 86.7 3.0 21.5 5.64 2.16 1.60 1.5 inf 1.0328
+##AIR## 18 ara 32.338 382.845 251.223 1.4809
+##ENERGY## 18 ara 36871.732 5.342181 1.0434e-02 0.229
+##GOODPUT## 18 ara 3.926
+##ROUTE## 18 ara 2.0247 3.0184 0 0.03714 13.000 256 2.3544 2.3544
+##PERF## paper ara 18 10.625 10.626 10064264 56888
+##DROPID## 19 ara hopTx=15015 hopRx=12911 ackedHops=12910 macDrops=164 reinjected=0 macTerminal=164 macLost=163 queue=0 hopLoss=2104 overlap=-1941 unackedRx=1 hopsMean=2.1002 hopsN=5606 hopsDup=0
+# diag ara seed=19 pdr=70.75 firstDeliveryS=16.57 ctrlTx=9011 setupMedS=3.00 setupMaxS=527.01 flowsNoDelivery=0
+##RUN## 19 ara 70.7 2.5 18.5 4.58 1.61 1.19 2.5 inf 0.7687
+##AIR## 19 ara 21.778 256.915 167.208 0.9909
+##ENERGY## 19 ara 36847.208 6.572816 1.2838e-02 0.167
+##GOODPUT## 19 ara 3.189
+##ROUTE## 19 ara 3.0029 527.0093 0 0.02680 16.000 150 2.1002 2.1002
+##PERF## paper ara 19 7.197 7.197 6894588 56888
+##DROPID## 20 ara hopTx=19418 hopRx=18448 ackedHops=18448 macDrops=361 reinjected=0 macTerminal=361 macLost=361 queue=0 hopLoss=970 overlap=-609 unackedRx=0 hopsMean=2.3813 hopsN=6936 hopsDup=0
+# diag ara seed=20 pdr=86.84 firstDeliveryS=15.53 ctrlTx=15684 setupMedS=3.00 setupMaxS=3.03 flowsNoDelivery=0
+##RUN## 20 ara 86.8 3.5 23.5 5.67 2.26 2.52 1.5 inf 1.0815
+##AIR## 20 ara 34.317 398.260 259.317 1.5375
+##ENERGY## 20 ara 36871.451 5.315953 1.0383e-02 0.162
+##GOODPUT## 20 ara 3.946
+##ROUTE## 20 ara 3.0046 3.0334 0 0.03985 10.000 276 2.3813 2.3813
+##PERF## paper ara 20 11.143 11.144 10534267 59960
+##DROPID## 11 aodv hopTx=15933 hopRx=15293 ackedHops=15292 macDrops=513 reinjected=0 macTerminal=513 macLost=512 queue=0 hopLoss=640 overlap=-128 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.0299 hopsN=7133 hopsDup=0
+# diag aodv seed=11 pdr=89.96 firstDeliveryS=4.54 ctrlTx=320779 setupMedS=1.35 setupMaxS=8.00 flowsNoDelivery=0
+##RUN## 11 aodv 90.0 22.4 424.5 5.83 44.97 35.73 2.5 inf 23.3991
+##AIR## 11 aodv 354.193 3120.025 2802.774 13.9489
+##ENERGY## 11 aodv 37332.553 5.233780 1.0222e-02 0.903
+##GOODPUT## 11 aodv 4.058
+##ROUTE## 11 aodv 1.3530 8.0018 0 0.14643 4.000 1043 2.0299 2.0299
+##PERF## paper aodv 11 111.028 111.040 101129042 108620
+##DROPID## 12 aodv hopTx=18643 hopRx=17971 ackedHops=17967 macDrops=471 reinjected=0 macTerminal=471 macLost=467 queue=0 hopLoss=672 overlap=-205 unackedRx=4 pqSilent=0 pqEcb=0 hopsMean=2.2814 hopsN=7321 hopsDup=0
+# diag aodv seed=12 pdr=88.84 firstDeliveryS=25.57 ctrlTx=362686 setupMedS=1.46 setupMaxS=8.03 flowsNoDelivery=0
+##RUN## 12 aodv 88.8 31.7 501.5 5.99 49.54 48.52 2.5 inf 25.8527
+##AIR## 12 aodv 402.018 3564.563 3217.953 15.9656
+##ENERGY## 12 aodv 37393.493 5.107703 9.9760e-03 1.077
+##GOODPUT## 12 aodv 4.165
+##ROUTE## 12 aodv 1.4638 8.0333 0 0.19286 4.000 1410 2.2814 2.2814
+##PERF## paper aodv 12 131.166 131.174 115765406 113100
+##DROPID## 13 aodv hopTx=19434 hopRx=18810 ackedHops=18806 macDrops=501 reinjected=0 macTerminal=501 macLost=497 queue=0 hopLoss=624 overlap=-127 unackedRx=4 pqSilent=0 pqEcb=0 hopsMean=2.4470 hopsN=7065 hopsDup=0
+# diag aodv seed=13 pdr=88.50 firstDeliveryS=12.04 ctrlTx=358738 setupMedS=2.01 setupMaxS=35.00 flowsNoDelivery=0
+##RUN## 13 aodv 88.5 27.3 400.5 5.78 50.78 41.68 2.5 inf 26.5100
+##AIR## 13 aodv 399.345 3545.918 3246.694 15.9821
+##ENERGY## 13 aodv 37385.297 5.291620 1.0335e-02 1.176
+##GOODPUT## 13 aodv 4.019
+##ROUTE## 13 aodv 2.0103 35.0048 0 0.19844 4.000 1400 2.4470 2.4470
+##PERF## paper aodv 13 132.666 132.673 115394563 113484
+##DROPID## 14 aodv hopTx=16182 hopRx=15571 ackedHops=15570 macDrops=465 reinjected=0 macTerminal=465 macLost=464 queue=0 hopLoss=611 overlap=-147 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.0062 hopsN=7294 hopsDup=0
+# diag aodv seed=14 pdr=90.40 firstDeliveryS=6.48 ctrlTx=371808 setupMedS=1.01 setupMaxS=2.72 flowsNoDelivery=0
+##RUN## 14 aodv 90.4 25.2 419.5 5.96 50.97 40.23 1.5 613.5 26.5292
+##AIR## 14 aodv 409.797 3712.602 3425.764 16.7737
+##ENERGY## 14 aodv 37431.662 5.131843 1.0023e-02 1.032
+##GOODPUT## 14 aodv 4.149
+##ROUTE## 14 aodv 1.0114 2.7247 0 0.16035 4.000 1168 2.0062 2.0062
+##PERF## paper aodv 14 139.715 139.723 120272124 115916
+##DROPID## 15 aodv hopTx=16000 hopRx=14986 ackedHops=14985 macDrops=650 reinjected=0 macTerminal=650 macLost=649 queue=0 hopLoss=1014 overlap=-365 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.0589 hopsN=6724 hopsDup=0
+# diag aodv seed=15 pdr=84.93 firstDeliveryS=33.83 ctrlTx=339101 setupMedS=1.10 setupMaxS=31.04 flowsNoDelivery=0
+##RUN## 15 aodv 84.9 28.3 465.5 5.50 50.43 42.35 2.5 inf 26.1769
+##AIR## 15 aodv 375.521 3355.227 3057.185 15.0843
+##ENERGY## 15 aodv 37363.912 5.556798 1.0853e-02 1.065
+##GOODPUT## 15 aodv 3.825
+##ROUTE## 15 aodv 1.0989 31.0410 0 0.15982 4.000 1073 2.0589 2.0589
+##PERF## paper aodv 15 126.093 126.100 109525256 115916
+##DROPID## 16 aodv hopTx=16930 hopRx=16405 ackedHops=16404 macDrops=416 reinjected=0 macTerminal=416 macLost=415 queue=0 hopLoss=525 overlap=-110 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.1155 hopsN=7256 hopsDup=0
+# diag aodv seed=16 pdr=90.64 firstDeliveryS=24.82 ctrlTx=365048 setupMedS=1.29 setupMaxS=3.00 flowsNoDelivery=0
+##RUN## 16 aodv 90.6 27.8 479.5 5.93 50.31 42.98 2.5 561.5 26.2136
+##AIR## 16 aodv 401.628 3590.422 3307.185 16.2205
+##ENERGY## 16 aodv 37413.527 5.156219 1.0071e-02 0.939
+##GOODPUT## 16 aodv 4.128
+##ROUTE## 16 aodv 1.2949 3.0038 0 0.17789 4.000 1289 2.1155 2.1155
+##PERF## paper aodv 16 135.431 135.437 116823614 117964
+##DROPID## 17 aodv hopTx=17397 hopRx=16655 ackedHops=16654 macDrops=501 reinjected=0 macTerminal=501 macLost=500 queue=0 hopLoss=742 overlap=-242 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=2.0983 hopsN=7393 hopsDup=0
+# diag aodv seed=17 pdr=88.55 firstDeliveryS=6.90 ctrlTx=386423 setupMedS=1.03 setupMaxS=13.03 flowsNoDelivery=0
+##RUN## 17 aodv 88.5 29.8 499.5 6.05 52.27 47.54 2.5 inf 27.2516
+##AIR## 17 aodv 423.930 3838.868 3553.400 17.3693
+##ENERGY## 17 aodv 37447.137 5.065215 9.8930e-03 1.142
+##GOODPUT## 17 aodv 4.206
+##ROUTE## 17 aodv 1.0333 13.0295 0 0.19017 3.000 1404 2.0983 2.0983
+##PERF## paper aodv 17 146.905 146.914 123668861 119116
+##DROPID## 18 aodv hopTx=17081 hopRx=16434 ackedHops=16433 macDrops=525 reinjected=0 macTerminal=525 macLost=524 queue=0 hopLoss=647 overlap=-123 unackedRx=1 pqSilent=0 pqEcb=10 hopsMean=2.1500 hopsN=7014 hopsDup=0
+# diag aodv seed=18 pdr=88.14 firstDeliveryS=23.97 ctrlTx=387826 setupMedS=1.27 setupMaxS=8.47 flowsNoDelivery=0
+##RUN## 18 aodv 88.1 32.7 529.5 5.74 55.29 51.27 2.5 inf 28.8593
+##AIR## 18 aodv 427.902 3893.158 3592.863 17.5865
+##ENERGY## 18 aodv 37442.152 5.338203 1.0426e-02 0.939
+##GOODPUT## 18 aodv 3.990
+##ROUTE## 18 aodv 1.2736 8.4699 0 0.19075 3.000 1336 2.1500 2.1500
+##PERF## paper aodv 18 149.645 149.655 125790889 120268
+##DROPID## 19 aodv hopTx=15453 hopRx=14725 ackedHops=14724 macDrops=560 reinjected=0 macTerminal=560 macLost=559 queue=0 hopLoss=728 overlap=-169 unackedRx=1 pqSilent=0 pqEcb=0 hopsMean=1.9861 hopsN=7029 hopsDup=0
+# diag aodv seed=19 pdr=88.71 firstDeliveryS=14.57 ctrlTx=337839 setupMedS=1.01 setupMaxS=1.64 flowsNoDelivery=0
+##RUN## 19 aodv 88.7 23.9 401.5 5.75 48.06 38.74 2.5 inf 25.0188
+##AIR## 19 aodv 372.472 3323.334 3015.619 14.9143
+##ENERGY## 19 aodv 37367.214 5.316149 1.0383e-02 1.202
+##GOODPUT## 19 aodv 3.999
+##ROUTE## 19 aodv 1.0078 1.6409 0 0.15658 4.000 1099 1.9861 1.9861
+##PERF## paper aodv 19 126.760 126.767 107181305 120268
+##DROPID## 20 aodv hopTx=19492 hopRx=18748 ackedHops=18743 macDrops=491 reinjected=0 macTerminal=491 macLost=486 queue=0 hopLoss=744 overlap=-258 unackedRx=5 pqSilent=0 pqEcb=0 hopsMean=2.1859 hopsN=7004 hopsDup=0
+# diag aodv seed=20 pdr=87.69 firstDeliveryS=30.07 ctrlTx=360527 setupMedS=1.06 setupMaxS=43.06 flowsNoDelivery=0
+##RUN## 20 aodv 87.7 26.7 433.5 5.73 51.47 41.66 2.5 inf 26.8658
+##AIR## 20 aodv 401.446 3712.399 3410.454 16.7207
+##ENERGY## 20 aodv 37425.172 5.343400 1.0436e-02 1.075
+##GOODPUT## 20 aodv 3.984
+##ROUTE## 20 aodv 1.0551 43.0557 0 0.16700 4.000 1168 2.1859 2.1859
+##PERF## paper aodv 20 141.565 141.573 118919273 122060
+##MATCH## 11 ara 6042 6042 19.5 19.5
+##MATCH## 11 aodv 7133 6042 424.5 19.5
+##MATCH## 12 ara 5991 5991 22.5 22.5
+##MATCH## 12 aodv 7321 5991 501.5 28.5
+##MATCH## 13 ara 6000 6000 22.5 22.5
+##MATCH## 13 aodv 7065 6000 400.5 40.5
+##MATCH## 14 ara 6445 6445 20.5 20.5
+##MATCH## 14 aodv 7294 6445 419.5 39.5
+##MATCH## 15 ara 6418 6418 23.5 23.5
+##MATCH## 15 aodv 6724 6418 465.5 103.5
+##MATCH## 16 ara 4929 4929 20.5 20.5
+##MATCH## 16 aodv 7256 4929 479.5 3.5
+##MATCH## 17 ara 6791 6791 18.5 18.5
+##MATCH## 17 aodv 7393 6791 499.5 75.5
+##MATCH## 18 ara 6902 6902 21.5 21.5
+##MATCH## 18 aodv 7014 6902 529.5 311.5
+##MATCH## 19 ara 5606 5606 18.5 18.5
+##MATCH## 19 aodv 7029 5606 401.5 13.5
+##MATCH## 20 ara 6936 6936 23.5 23.5
+##MATCH## 20 aodv 7004 6936 433.5 302.5
+##COMMON## 11 ara 6042 5651 18.0 2.2 28.5 2.134 2.992
+##COMMON## 11 aodv 7133 5651 381.3 19.1 725.0 1.869 2.643
+##COMMON## 12 ara 5991 5405 20.9 3.2 32.9 2.384 3.051
+##COMMON## 12 aodv 7321 5405 510.4 30.7 467.3 2.111 2.762
+##COMMON## 13 ara 6000 5399 22.2 3.0 26.4 2.603 3.245
+##COMMON## 13 aodv 7065 5399 376.5 24.4 568.1 2.284 2.975
+##COMMON## 14 ara 6445 5908 18.5 2.3 32.2 2.174 3.220
+##COMMON## 14 aodv 7294 5908 418.0 23.7 446.4 1.862 2.619
+##COMMON## 15 ara 6418 5658 20.7 3.6 36.0 2.169 3.184
+##COMMON## 15 aodv 6724 5658 405.0 25.5 736.9 1.893 2.940
+##COMMON## 16 ara 4929 4576 17.8 2.5 26.1 2.234 3.082
+##COMMON## 16 aodv 7256 4576 400.8 22.0 605.7 1.889 2.503
+##COMMON## 17 ara 6791 6134 17.0 2.5 28.3 2.163 2.858
+##COMMON## 17 aodv 7393 6134 491.8 28.5 545.0 1.889 3.120
+##COMMON## 18 ara 6902 6224 19.3 2.5 29.6 2.291 2.935
+##COMMON## 18 aodv 7014 6224 509.4 30.3 706.1 1.982 3.477
+##COMMON## 19 ara 5606 5148 17.1 2.4 27.4 2.014 3.068
+##COMMON## 19 aodv 7029 5148 392.6 22.1 494.3 1.758 2.611
+##COMMON## 20 ara 6936 6320 21.2 3.2 33.3 2.284 3.378
+##COMMON## 20 aodv 7004 6320 416.7 24.5 497.2 2.012 3.795
+AntHocNet protocol comparison (mean of 10 run(s))
+  nodes=50 time=900.000s area=1500.000x300.000m maxSpeed=10.000m/s pause=30.000s flows=10
+
+protocol        PDR%  delay(ms)  delay99(ms) thrput(kbps)     NRL  jitter(ms)  dOff50(ms)  dOff90(ms)    nrlBytes   energy(J)       J/pkt        hops        jain   jitterEq51
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ara             77.2        3.0         21.1         5.08    2.12        1.62         2.0         inf       1.015     36860.2      5.9994        2.32      0.9319       449.21
+aodv            88.6       27.6        455.5         5.83   50.41       43.07         2.4         inf      26.268     37400.2      5.2541        2.14      0.9919       293.21
+# paths ara divUsed=1.203 divMax=4.1 entropyBits=0.149 windowS=10.0 hopsMean=2.32 hopsMax=8.7
+# paths aodv divUsed=1.360 divMax=6.6 entropyBits=0.232 windowS=10.0 hopsMean=2.14 hopsMax=14.6
+# energy ara initJ=5000.0 resMinJ=4262.5 resMeanJ=4262.8 resSdJ=0.173 firstDeathS=-1.0
+# energy aodv initJ=5000.0 resMinJ=4249.9 resMeanJ=4252.0 resSdJ=1.055 firstDeathS=-1.0
+# drops ara pdr=77.22 route=3.92 queue=0.00 mac=3.11 chan=15.93 ttl=0.00 sum=100.18 other=0.00 [route: setup=- reconv=- repair=-]
+# drops aodv pdr=88.64 route=2.58 queue=0.01 mac=6.32 chan=2.33 ttl=0.07 sum=99.94 other=0.00 [route: setup=- reconv=- repair=-]
+# stddev ara pdr=7.70 delay=0.5 delay99=1.9 nrl=0.387 nrl_bytes=0.185
+# stddev aodv pdr=1.63 delay=3.2 delay99=45.8 nrl=2.682 nrl_bytes=1.420
+# reorder ara ratio=0.0000 ratioWorstFlow=0.0000 extentMean=0.00 extentMax=0.00 bufMax=0.00
+# reorder aodv ratio=0.0004 ratioWorstFlow=0.0016 extentMean=1.18 extentMax=1.50 bufMax=1.40
+##ARGS## routing-compare --scenario=paper --nNodes=50 --time=900 --areaX=1500 --areaY=300 --speed=10 --flows=10 --runs=10 --diag --protocols=ara,aodv --firstRun=11 --pause=30 --ns3::ara::RoutingProtocol::DeterministicMath=false
+##PROV## commit=18cbceb5c61a5a75a0f5a5372d12da9e4f750d26 ref=campaign/anchor-3-confirm run_id=48140961205 attempt=1 image=ghcr.io/swarm-routing/ns3-dev@sha256:adf4c856ebf6942ebf3006d1cc12e911ef36257f2cfd96492d8a7b44eeb79b6b profile=release harness=routing-compare base=ghcr.io/swarm-routing/ns3-dev:3.49-optimized-9d86ec5@sha256:adf4c856ebf6942ebf3006d1cc12e911ef36257f2cfd96492d8a7b44eeb79b6b base_tag=ghcr.io/swarm-routing/ns3-dev:3.49-optimized-9d86ec5 build_profile=optimized modules=swarm-core@8181a491cff4dbde8b0fdd7b11278fc022b0a172,routing-bench@5c2e6b93e85863f29c948f7aff0eeae46e32a251,ara@18cbceb5c61a5a75a0f5a5372d12da9e4f750d26 key=7ef0ef29883bf10796c01945b7f906052b5c0ed4eabf3b68febcb002df6024c2
