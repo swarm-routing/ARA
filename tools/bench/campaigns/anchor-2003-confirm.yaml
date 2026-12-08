@@ -1,0 +1,120 @@
+# Copyright (c) 2026 Daniel Joppi (https://github.com/swarm-routing)
+# SPDX-License-Identifier: MIT OR GPL-2.0-only
+#
+# The confirmation run of the v0.3.0 (2003) anchor on the org's shared pins
+# (#397): an amendment of tools/bench/campaigns/anchor-2003.yaml (generation
+# anchor-2003-1, read in docs/benchmarks/v0.3.0-anchor.md, #125), which stays
+# unchanged as the record of what ran on ns3-dev 3.48-optimized (fb7596b)
+# with routing-bench 3d279b8. The maintainer decided on 2026-12-08
+# (swarm-routing/.github#1197, comment 7517798833) that every registered or
+# published campaign runs on one ns-3 image and one harness, and that a
+# verdict read on 3.48 counts as a release result only after one confirmation
+# run on those pins.
+#
+# The design is anchor-2003's, unchanged: the trend, the cells, the seeds,
+# the arm, the pass rule.
+#   Trend ([GS03] §5.3, Günes & Spaniol 2003,
+#   https://doi.org/10.1007/978-0-387-35703-4_9): at high mobility ARA 2003
+#   delivers about as well as AODV with the lowest routing overhead.
+#   Rule (anchor-2003's, pre-registered on #125): paired by seed, ARA 2003
+#   minus AODV, 95 % CI;
+#     (a) PDR: the CI's lower bound above -5 pp at pause 0 and at pause 30;
+#     (b) NRL: the CI entirely below 0 at pause 0 and at pause 30.
+#   The anchor passes only if (a) and (b) both hold. The 120 s and 600 s
+#   cells are reported, not gated, as are routing packets and nrl_bytes
+#   (tools/bench/anchor_extra.py).
+#   Arm "ARA 2003": StatisticalPathSelection, FloodBackwardAnts,
+#   PrioritizeAnts, OneRetryOnFailure, BufferDuringDiscovery on; DataAsFant
+#   and LazyDecay off (their defaults); q = 0.1 (#140).
+#   Scenario: anchor-3's field with Broch's traffic (--speedMin=0,
+#   --cbrBps=2048: 4 packets/s of 64 B per flow), pauses 0, 30, 120, 600 s;
+#   20 seeds (RngRun 1..20) per cell in two jobs of 10.
+#
+# What differs, and only this:
+#   - image: the shared ns3-dev 3.49-optimized digest (adf4c85), where
+#     anchor-2003 ran on 3.48-optimized (5585a93). AODV runs on 3.49 because
+#     routing-bench at the shared sim-tools commit carries the NS3-001 AODV
+#     livelock guard (swarm-routing/sim-tools#322), which 3d279b8 lacks.
+#   - routing-bench: the shared sim-tools commit 5c2e6b9, as
+#     .github/workflows/benchmark-cell.yml builds it since #398.
+#   - source_sha: 18cbceb5c61a5a75a0f5a5372d12da9e4f750d26, main at the commit
+#     that merges #398 (the move to the shared pins), not anchor-2003's
+#     d890e7d. The cross-image rule (AntHocNet docs/benchmarks/methodology.md)
+#     asks for the same source_sha, but a cell builds swarm-core at the commit
+#     benchmark-cell.yml names (swarm-adapter-ns3 8181a49), and d890e7d was
+#     written and tested on swarm-core bcb8e21: tools/bench/check_plan_deps.py
+#     refuses it (#105, #220). 18cbceb is the first commit at or after the pin
+#     move whose swarm-core.lock agrees with the workflow. ARA's code between
+#     the two: new switches that ship default-off (MinimumPheromone,
+#     BacktrackWithoutTrail; each byte-identical to the code before it when
+#     off), DeterministicMath, on by default since #356, the fragment-offset
+#     key of the adapter's duplicate detection (#372; the anchor's 64 B
+#     packets are not fragmented), tests, and swarm-core bumps.
+#   - the arm adds DeterministicMath=false, so evaporation and the
+#     statistical draw's weights go through the libm as in anchor-2003's code
+#     (off is byte-identical to the code before the switch,
+#     docs/fidelity.md). Its A/B (detmath-ab-e5c8535.yaml) was exactly zero
+#     over 20 paired seeds in two families; the switch is pinned off here so
+#     the arm stays anchor-2003's.
+#
+# The cross-image rule's reading: 3.48 -> 3.49 is a different ns-3 release,
+# so no number of anchor-2003-1 is compared with a number of this run. This
+# run is read on its own, ARA 2003 minus AODV paired by seed within one image
+# digest, against the rule above. It confirms the v0.3.0 verdict (misses (a)
+# at pause 0 and 30; passes (b)) if it reaches the same pass/miss outcome on
+# each gate; otherwise the disagreement is written up beside
+# docs/benchmarks/v0.3.0-anchor.md, with the 3.48 record kept as run. A
+# suspected ns-3 or harness bug on 3.49 stops the read: its RCAPA ticket
+# comes first, in swarm-routing/sim-tools.
+#
+# freeze: true: the first dispatch runs every cell at the tag
+# campaign/anchor-2003-confirm, created beforehand with .github/workflows/campaign-tag.yml
+# (generation anchor-2003-confirm, ref main), so a dependency bump merged on main
+# mid-campaign cannot reach its cells (#288). `ref` is main, not the commit:
+# check_plan_deps.py and feed.py read the cell workflow at origin/<ref>, a
+# branch; the cells build source_sha whatever the tag's commit. Raw cells go
+# in results/cells/anchor-2003-confirm/.
+#
+# Dependencies, as .github/workflows/benchmark-cell.yml builds them at main on
+# 2026-12-08: swarm-core@8181a491cff4dbde8b0fdd7b11278fc022b0a172 (the
+# swarm-adapter-ns3 commit; 18cbceb's swarm-core.lock agrees with it, #220)
+# routing-bench@5c2e6b93e85863f29c948f7aff0eeae46e32a251.
+#
+#   P=tools/bench/campaigns/anchor-2003-confirm.yaml
+#   C="python3 ../sim-tools/python/ns3_tool/campaign.py"
+#   export NS3_CAMPAIGN_DISPATCHER=rest NS3_TOOL_REPO=swarm-routing/sim-tools
+#   python3 -I tools/bench/check_plan_deps.py $P    # must end `plan deps: ok`, right before dispatch too
+#   $C plan $P                                      # 8 jobs; dispatches nothing
+#   python3 -I tools/bench/feed.py $P               # dispatch, status, collect
+#   python3 -I tools/bench/check_plan_deps.py $P --cells .campaign/anchor-2003-confirm/cells
+#   $C verdicts $P --dir .campaign/anchor-2003-confirm/cells   # ara2003 - aodv per cell
+generation: anchor-2003-confirm
+ref: main
+repo: swarm-routing/ARA
+source_sha: 18cbceb5c61a5a75a0f5a5372d12da9e4f750d26
+workflow: benchmark-cell.yml
+program: routing-compare
+# ns3-dev:3.49-optimized, the org's shared image (swarm-routing/.github#1197).
+image: ghcr.io/swarm-routing/ns3-dev@sha256:adf4c856ebf6942ebf3006d1cc12e911ef36257f2cfd96492d8a7b44eeb79b6b
+freeze: true
+# 8 jobs of 10 seeds; at most 4 cell runs at once, so PR CI keeps runners.
+cap: 4
+control: ara2003
+# The baseline every other protocol of a cell is paired against in `verdicts`.
+reference: aodv
+
+arms:
+  ara2003: "--ns3::ara::RoutingProtocol::StatisticalPathSelection=true --ns3::ara::RoutingProtocol::FloodBackwardAnts=true --ns3::ara::RoutingProtocol::PrioritizeAnts=true --ns3::ara::RoutingProtocol::OneRetryOnFailure=true --ns3::ara::RoutingProtocol::BufferDuringDiscovery=true --ns3::ara::RoutingProtocol::DeterministicMath=false"
+
+x-field: &field "--scenario=paper --nNodes=50 --time=900 --areaX=1500 --areaY=300 --speed=10 --speedMin=0 --cbrBps=2048 --flows=10 --runs=10 --diag --protocols=ara,aodv"
+cells:
+  # gated: PDR (ARA 2003 - AODV) CI lower bound > -5 pp; NRL CI < 0
+  anchor-p0: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: *field, extraArgs: "--pause=0"}, blocks: [1, 11]}
+  # gated: as anchor-p0
+  anchor-p30: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: *field, extraArgs: "--pause=30"}, blocks: [1, 11]}
+  # reported, not gated
+  anchor-p120: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: *field, extraArgs: "--pause=120"}, blocks: [1, 11]}
+  anchor-p600: {workflow: benchmark-cell.yml, inputs: {harness: routing-compare, args: *field, extraArgs: "--pause=600"}, blocks: [1, 11]}
+
+jobs:
+  - {arms: [ara2003], cells: "*"}

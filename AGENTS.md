@@ -53,7 +53,9 @@ tools/bench/campaigns/   campaign plans: smoke.yaml (the change-test smoke again
                          minimum-pheromone-ab.yaml (MinimumPheromone off vs on at a197dbc, smoke.yaml's families, #335),
                          history-lifetime-smoke.yaml (#109's smoke: HistoryLifetime 1e9 s vs the 30 s default at c41b8bc, smoke.yaml's cells;
                          stale before dispatch after the pin bump #373, kept as the record), history-lifetime-smoke-2.yaml (the same design at 61844a6, freeze: true; read on #109),
-                         backtrack-without-trail-ab.yaml (BacktrackWithoutTrail off vs on at 142a27e, smoke.yaml's families, freeze: true, #282)
+                         backtrack-without-trail-ab.yaml (BacktrackWithoutTrail off vs on at 142a27e, smoke.yaml's families, freeze: true, #282),
+                         anchor-3-confirm.yaml, anchor-2003-confirm.yaml (anchor-3's and anchor-2003's designs on the shared 3.49 pins at 18cbceb,
+                         DeterministicMath pinned off, freeze: true; the confirmation runs of #397)
 ```
 
 ## Build & verify
