@@ -135,7 +135,7 @@ checks out its `source_sha`, builds `ara` with swarm-core at
 the commit `swarm-core.lock` names and routing-bench at a pinned ns3-tools commit on the ns3-dev
 image given by digest, and runs `routing-compare`. Every new campaign uses the
 org's shared pins (maintainer decision 2026-12-08, swarm-routing/.github#1197):
-ns3-dev 3.49-optimized by digest (`sha256:63dd729…`, the image `smoke.yaml`
+ns3-dev 3.49-optimized by digest (`sha256:07e6332…`, the image `smoke.yaml`
 names) and routing-bench at swarm-routing/sim-tools `5c2e6b9` (the NS3-001 AODV
 guard); the 3.48 anchors below keep their record as run and wait on one
 confirmation run on these pins (#397, `docs/benchmarks.md`). Campaign plans live in
