@@ -55,7 +55,9 @@ tools/bench/campaigns/   campaign plans: smoke.yaml (the change-test smoke again
                          stale before dispatch after the pin bump #373, kept as the record), history-lifetime-smoke-2.yaml (the same design at 61844a6, freeze: true; read on #109),
                          backtrack-without-trail-ab.yaml (BacktrackWithoutTrail off vs on at 142a27e, smoke.yaml's families, freeze: true, #282),
                          anchor-3-confirm.yaml, anchor-2003-confirm.yaml (anchor-3's and anchor-2003's designs on the shared 3.49 pins at 18cbceb,
-                         DeterministicMath pinned off, freeze: true; the confirmation runs of #397)
+                         DeterministicMath pinned off, freeze: true; the confirmation runs of #397),
+                         anchor-3-confirm-2.yaml, anchor-2003-confirm-2.yaml (the same two on ns3-image.lock's 3641aa0 and
+                         routing-bench c0b3238, with the NS3-008 AODV fix, swarm-routing/sim-tools#510; freeze: true)
 ```
 
 ## Build & verify
