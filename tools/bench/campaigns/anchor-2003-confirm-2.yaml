@@ -14,7 +14,8 @@
 # `routing-bench::aodv::IcmpNoRoute=veto-all` on ##CONFIG## (byte-identical
 # output on ns-3 3.48 and earlier). It ships in sim-tools v1.3.0 (c0b3238),
 # which swarm-routing/.github ns3-image.lock names since
-# swarm-routing/.github#1281 (e83a31b), with a new optimized image (3641aa0).
+# swarm-routing/.github#1281 (e83a31b), with a new optimized image, whose
+# digest swarm-routing/.github#1297 (b2d2be5) moved to 3217557 (revision a6f33cf).
 # This plan is anchor-2003-confirm's design on those two pins and nothing
 # else (source_sha, arm, cells, seeds, pass rule unchanged). A cell whose
 # ##CONFIG## lacks `routing-bench::aodv::IcmpNoRoute=veto-all` is not read.
@@ -53,7 +54,7 @@
 #   20 seeds (RngRun 1..20) per cell in two jobs of 10.
 #
 # What differs, and only this:
-#   - image: the shared ns3-dev 3.49-optimized digest (3641aa0, ns3-image.lock's
+#   - image: the shared ns3-dev 3.49-optimized digest (3217557, ns3-image.lock's
 #     IMAGE_OPTIMIZED_DIGEST; anchor-2003-confirm ran on adf4c85), where
 #     anchor-2003 ran on 3.48-optimized (5585a93). AODV runs on 3.49 because
 #     routing-bench at the shared sim-tools commit carries the NS3-001 AODV
@@ -119,7 +120,7 @@ source_sha: 18cbceb5c61a5a75a0f5a5372d12da9e4f750d26
 workflow: benchmark-cell.yml
 program: routing-compare
 # ns3-dev:3.49-optimized, the org's shared image (swarm-routing/.github#1197).
-image: ghcr.io/swarm-routing/ns3-dev@sha256:3641aa0e1beff77c5cec9805b65ca8e9f4f74fafc7fd82beae2f50608f1191ce
+image: ghcr.io/swarm-routing/ns3-dev@sha256:3217557e1c56a2a3b951a9d98fbda84fd406b8d7cf1215de9436c69410d326ad
 freeze: true
 # 8 jobs of 10 seeds; at most 4 cell runs at once, so PR CI keeps runners.
 cap: 4
