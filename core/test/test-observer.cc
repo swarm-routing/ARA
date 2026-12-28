@@ -7,9 +7,12 @@
 // attaching one changes no decision, send or random draw (org rule 5).
 #include "ara-core-tests.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace ara::core::test {
@@ -248,6 +251,106 @@ void TestObserverIsReadOnly(Checker& c) {
                 seen.stats.decisions(RouteAction::Drop) >= 3 &&
                 seen.stats.decisions(RouteAction::Deliver) >= 1,
             "forward, drop and deliver decisions counted");
+}
+
+namespace {
+
+/// Logs route changes and, on the first removal, calls `back` once.
+struct CallsBack : swarm::core::IRouterObserver {
+    std::vector<std::string> removed;
+    std::function<void()> back;
+    void onRouteChanged(NodeAddress dest, NodeAddress nextHop, bool added) override {
+        if (added) return;
+        removed.push_back(std::to_string(dest) + " " + std::to_string(nextHop));
+        if (auto call = std::exchange(back, nullptr)) call();
+    }
+};
+
+/// A trail toward `dest` over `over`, of ϕ = 1/(hops + 1).
+void lay(Harness& h, NodeAddress dest, NodeAddress over, std::uint32_t seq, std::uint8_t hops = 0) {
+    h.router.onAnt(AntMessage{AntType::Forward, dest, 99, seq, hops, 35}, over);
+}
+
+}  // namespace
+
+// An observer (a trace sink, in ns-3) may use the router it hears: the table
+// is changed before it is told, and nothing the router still walks can move.
+void TestObserverMayCallBack(Checker& c) {
+    const Time t = expiryTime(Config{});
+    Config lazyConfig;
+    lazyConfig.lazyDecay = true;
+    {
+        // lazyDecay: the call back ages another, longer row
+        Harness h(50, lazyConfig);
+        CallsBack seen;
+        h.router.setObserver(&seen);
+        lay(h, 1, 5, 1);
+        lay(h, 1, 6, 2);
+        for (NodeAddress over = 10; over < 30; ++over)
+            lay(h, 2, over, static_cast<std::uint32_t>(over));
+        h.events.advance(t + 1.0);
+        seen.back = [&] { h.router.nextHop(2); };
+        h.router.nextHop(1);
+        c.check(seen.removed.size() == 22 && seen.removed.front() == "1 5" &&
+                    std::count(seen.removed.begin(), seen.removed.end(), "1 6") == 1,
+                "lazy: another row aged from the report, every trail removed once");
+    }
+    {
+        // lazyDecay: the call back raises a trail of the row being aged
+        Harness h(50, lazyConfig);
+        Harness plain(50, lazyConfig);
+        CallsBack seen;
+        h.router.setObserver(&seen);
+        for (Harness* x : {&h, &plain}) {
+            lay(*x, 1, 5, 1, 9);  // ϕ = 0.1, expires first
+            lay(*x, 1, 6, 2);
+            x->events.advance(t - 1.0);
+        }
+        seen.back = [&] { h.router.onDataSent(1, 6); };
+        h.router.nextHop(1);
+        c.check(seen.removed == Lines{"1 5"}, "lazy: the weak trail is removed");
+        c.check(h.router.pheromone(1, 6) > plain.router.pheromone(1, 6) * 1.5,
+                "lazy: a trail raised from the report keeps its raise");
+    }
+    {
+        // the whole table: the call back resets the router (a crash)
+        Harness h(50);
+        CallsBack seen;
+        h.router.setObserver(&seen);
+        lay(h, 1, 5, 1);
+        lay(h, 2, 6, 2);
+        lay(h, 3, 7, 3);
+        h.events.advance(t + 1.0);
+        seen.back = [&] { h.router.reset(); };
+        h.router.nextHop(1);
+        c.check(seen.removed == Lines{"1 5", "2 6", "3 7"},
+                "expiry: reset from the report, every trail removed once");
+        lay(h, 1, 5, 4);
+        lay(h, 2, 6, 5);
+        seen.removed.clear();
+        seen.back = [&] { h.router.reset(); };
+        h.router.reset();
+        c.check(seen.removed == Lines{"1 5", "2 6"},
+                "reset: a reset from its report, every trail removed once");
+    }
+    {
+        // a discovery's timeout ages the table; the call back answers it
+        Harness h(50);
+        CallsBack seen;
+        h.router.setObserver(&seen);
+        lay(h, 1, 5, 1);
+        h.events.advance(t - 1.0);
+        h.router.onLocalData(9);
+        h.router.onLocalData(9);  // the source keeps sending: a retry would follow
+        seen.back = [&] { h.router.onAnt(AntMessage{AntType::Backward, 9, 50, 1, 1, 33}, 7); };
+        h.events.advance(Config{}.discoveryTimeout + 0.1);
+        const auto fants = std::count_if(h.out.begin(), h.out.end(), [](const Sent& s) {
+            return s.decision.message && s.decision.message->source == 50;
+        });
+        c.check(seen.removed == Lines{"1 5"}, "timeout: the old trail expires in it");
+        c.check(h.router.nextHop(9) == 7 && fants == 1,
+                "timeout: a discovery answered from the report sends no retry");
+    }
 }
 
 }  // namespace ara::core::test

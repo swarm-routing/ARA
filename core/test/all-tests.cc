@@ -10,7 +10,7 @@ namespace ara::core::test {
 
 namespace {
 
-constexpr std::array<NamedTest, 56> kTests{{
+constexpr std::array<NamedTest, 57> kTests{{
     {"ant codec: roundtrip", TestAntRoundtrip},
     {"ant codec: the bytes of wire version 1", TestAntGoldenBytes},
     {"ant codec: the decoder fails closed", TestAntDecoderFailsClosed},
@@ -35,6 +35,7 @@ constexpr std::array<NamedTest, 56> kTests{{
     {"data: one packet a second keeps both trails alive", TestDataKeepsTrailsAlive},
     {"observer: every callback, from a recording observer", TestObserverCallbacks},
     {"observer: reads only, same decisions and trace with one", TestObserverIsReadOnly},
+    {"observer: a report may call the router back", TestObserverMayCallBack},
     {"duplicates: a seen key is a loop; DUPLICATE_ERROR drops that link", TestDuplicateData},
     {"route failure: the failed link is dropped, another trail taken", TestFailureTakesAnotherLink},
     {"route failure: no other trail, back to the previous hop", TestFailureBacktracks},

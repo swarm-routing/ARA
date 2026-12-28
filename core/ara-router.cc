@@ -135,9 +135,18 @@ void Router::age() {
     // A retain evaporate() refuses removes nothing: then nothing expired.
     if (table_.evaporate(retain, config_.expiryThreshold) == 0) expiring_.clear();
     lastAged_ = now;
-    for (const auto& [dest, over] : expiring_)
-        observer_->onRouteChanged(dest, over, false);
-    reportState();
+    reportRemoved();
+    if (observer_) reportState();
+}
+
+// The observer may call back into the router, which can age or reset again
+// and refill expiring_: the list is taken out first, its buffer kept.
+void Router::reportRemoved() {
+    auto removed = std::exchange(expiring_, {});
+    for (const auto& [dest, over] : removed)
+        if (observer_) observer_->onRouteChanged(dest, over, false);
+    removed.clear();
+    expiring_.swap(removed);
 }
 
 // The same law, row by row, with lazyDecay (#50): only the row an event
@@ -166,7 +175,7 @@ void Router::ageRow(NodeAddress dest) {
     it->second = now;
     if (!(retain >= 0.0 && retain <= 1.0)) return;  // as evaporate(): nothing changes
     rowScratch_.assign(row.begin(), row.end());
-    bool removed = false;
+    expiring_.clear();
     for (const auto& e : rowScratch_) {
         // evaporate()'s multiplication and comparison, entry by entry.
         const double value = e.value * retain;
@@ -174,14 +183,15 @@ void Router::ageRow(NodeAddress dest) {
             table_.set(dest, e.neighbor, floored(value));  // #335: held, never dropped
         } else if (value < config_.expiryThreshold) {
             table_.erase(dest, e.neighbor);
-            removed = true;
-            if (observer_) observer_->onRouteChanged(dest, e.neighbor, false);
+            if (observer_) expiring_.emplace_back(dest, e.neighbor);
         } else {
             table_.set(dest, e.neighbor, value);
         }
     }
     if (table_.row(dest).empty()) rowAged_.erase(dest);
-    if (removed && observer_) reportState();
+    if (expiring_.empty()) return;
+    reportRemoved();  // the row is done: a call back may age, raise or drop trails
+    if (observer_) reportState();
 }
 
 bool Router::reclaim() {
@@ -226,10 +236,8 @@ void Router::reset() {
     ++epoch_;  // #287: relays scheduled before now are not sent
     lastAged_ = clock_.now();
     if (observer_) {
-        for (const auto& [dest, over] : expiring_)
-            observer_->onRouteChanged(dest, over, false);
-        expiring_.clear();
-        reportState();
+        reportRemoved();
+        if (observer_) reportState();
     }
 }
 
@@ -577,9 +585,15 @@ void Router::endDiscovery(NodeAddress dest) {
 // Fidelity "Discovery retries when no BANT returns": a retry only while the
 // source keeps sending (#5), at most maxDiscoveryRetries; otherwise it ends.
 void Router::onTimeout(NodeAddress dest, std::uint32_t sequence) {
-    const auto it = discoveries_.find(dest);
-    if (it == discoveries_.end() || it->second.sequence != sequence) return;  // answered or stale
+    const auto stale = [&](const auto& it) {
+        return it == discoveries_.end() || it->second.sequence != sequence;
+    };
+    if (stale(discoveries_.find(dest))) return;  // answered or stale
     age(dest);
+    // Looked up after the ageing: the observer it reports to may call back
+    // into the router and end this discovery.
+    const auto it = discoveries_.find(dest);
+    if (stale(it)) return;
     Discovery& d = it->second;
     const bool routed = bestHop(dest) != kInvalidAddress;
     // With dataAsFant (#132) the data itself carries the FANTs: no retry.
