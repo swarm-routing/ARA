@@ -21,12 +21,12 @@ It is for researchers who study or compare ad hoc routing protocols, and for any
 - **Works:** route discovery, route maintenance by data, loop prevention, and going back to the previous hop when a link fails.
 - **Do not cite ARA's delivery here as a reproduction of the papers.** Both report a delivery that this implementation does not reach against ns-3's AODV: the 2002 paper has ARA above AODV at high mobility, the 2003 chapter about equal. Both runs were registered beforehand; ARA minus AODV over 20 paired seeds with nodes that never pause (95 % CI, percentage points of delivered packets):
 
-  | Version | Paper | Here | Verdict |
+  | Configuration | Paper | Here | Verdict |
   |---|---|---|---|
-  | 2002, the default | above AODV | −12.61 [−15.32, −9.90] | [missed](docs/benchmarks/v0.2.0-anchor.md) |
-  | 2003, its switches on | about equal | −14.71 [−17.31, −12.11] | [missed](docs/benchmarks/v0.3.0-anchor.md) |
+  | 2002: every 2003 switch off | above AODV | −12.61 [−15.32, −9.90] | [missed](docs/benchmarks/v0.2.0-anchor.md) |
+  | 2003: five of its switches on | about equal | −14.71 [−17.31, −12.11] | [missed](docs/benchmarks/v0.3.0-anchor.md) |
 
-  The other half of the papers' result does hold: ARA's routing load is below AODV's in both runs, at every pause time.
+  Both ran with `DeterministicMath` off, today on by default; the verdict pages list every setting. The other half of the papers' result does hold: ARA's routing load is below AODV's in both runs, at every pause time.
 - **Not implemented:** the 2003 version's MAC-Tap, which the chapter does not specify.
 
 The plan: [docs/roadmap.md](docs/roadmap.md).
@@ -83,8 +83,8 @@ Every mechanism against its paper section, and each deviation: [docs/fidelity.md
 
 Every protocol constant and switch is an ns-3 attribute of `ns3::ara::RoutingProtocol`. The ones a first user changes:
 
-- `BufferDuringDiscovery` (default `false`): hold data while a route is being looked for, instead of dropping it as in the 2002 paper.
-- `EvaporationRate` (default `0.1` per second): how fast unused trails fade.
+- `BufferDuringDiscovery` (default `false`): hold data while a route is being looked for. Off, it is dropped, which is this repository's choice: the 2002 version sent the first packet inside the forward ant, a switch of its own here (`DataAsFant`).
+- `EvaporationRate` (default `0.1`): the share of its pheromone a trail loses per `EvaporationPeriod` (default 1 second).
 - `StatisticalPathSelection` (default `false`): spread data over all trails in proportion to their pheromone, as in the 2003 version, instead of always using the strongest.
 - `MaxDiscoveryRetries` (default `2`): how often an unanswered forward ant is sent again, while data for that destination keeps coming.
 
