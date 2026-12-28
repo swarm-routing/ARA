@@ -27,10 +27,10 @@ needed (each page's "Re-check on the NS3-008 AODV fix").
 **Drop columns.** Up to v1.0.0 the `mac` share of `# drops` counts loss events:
 a packet ARA sends again after a MAC loss can count there more than once. From
 the first release after v1.0.0 on, `mac`, `route`, `ttl` and `chan` count each
-packet once, by where it ended (#467). The recorded cells below keep the old
-count; PDR, delay and NRL never used it. The new sum stays below 100 % by the
-packets ARA discards without reporting a drop, most of them sent back to a
-source that has no other trail; `##DROPID##` counts them as `termAtNode`.
+packet once, by where it ended (#467), and `route` includes the packets ARA
+discards itself: sent back to a node with no other trail, or as a duplicate
+(#468, trace source `DataDiscard`). The sum is then 100 %. The recorded cells
+below keep the old count; PDR, delay and NRL never used it.
 
 | Page | What it is | Verdict |
 |---|---|---|
