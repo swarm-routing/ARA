@@ -167,10 +167,16 @@ def self_test():
     ]
     failed = [name for name, page, n in cases if len(compare(record, page)) != n]
     records = [
-        ("a default that differs in the eighth digit", record.replace("rate = 0.1;", "rate = 0.10000001;")),
+        (
+            "a default that differs in the eighth digit",
+            record.replace("rate = 0.1;", "rate = 0.10000001;"),
+        ),
         ("a field it cannot read", record + FIELDS + "bool extra{false};\n"),
         ("an attribute it cannot read", record + "x.cc" + ATTRIBUTES + "Extra: StringValue(x)\n"),
-        ("two attributes for one field", record.splitlines()[3].replace("Rate", "ARate", 1) + "\n" + record),
+        (
+            "two attributes for one field",
+            record.splitlines()[3].replace("Rate", "ARate", 1) + "\n" + record,
+        ),
     ]
     failed += [name for name, changed in records if len(compare(changed, good)) != 1]
     failed += ["an empty record"] if len(compare("", good)) != 1 else []

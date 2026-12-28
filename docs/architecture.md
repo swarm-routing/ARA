@@ -126,10 +126,10 @@ The switches that change these steps are in
 
 One control header, the ant: 16 bytes, little-endian, its version in the first
 byte. It is the whole message, except with `DataAsFant`: there a forward ant
-carries a data packet behind it. [`wire-format.md`](wire-format.md) has the layout; the codec is in
-[`core/ara-ant.h`](../core/ara-ant.h). Data packets sent on a trail get no ARA
-header. The two flags travel as an ns-3 packet tag, which takes no bytes on
-the air.
+carries a data packet behind it. [`wire-format.md`](wire-format.md) has the
+layout; the codec is in [`core/ara-ant.h`](../core/ara-ant.h). Data packets sent
+on a trail get no ARA header. The two flags travel as an ns-3 packet tag, which
+takes no bytes on the air.
 
 ## Decisions
 
