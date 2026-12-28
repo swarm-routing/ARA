@@ -23,8 +23,8 @@ the paper-fidelity sheet [fidelity.md](fidelity.md) and the benchmark records in
 
 You do not install ns-3: the module builds inside the org's prebuilt image
 `ghcr.io/swarm-routing/ns3-dev` (ns-3 3.49 today, GCC 13.3, CMake 3.28),
-pulled on first use. `core/` needs network access on its first configure,
-to download swarm-core (see "Dependencies").
+pulled on first use. `core/` alone takes swarm-core from vcpkg, on its first
+configure: you need a vcpkg checkout (see "Dependencies") and network access.
 
 ## Get the code
 
@@ -37,38 +37,46 @@ The ns-3 build also needs swarm-routing/swarm-adapter-ns3 (the ns-3 module
 git clone https://github.com/swarm-routing/ARA.git
 git clone --branch "$(sed -n 's#^ *swarm-core=swarm-routing/swarm-adapter-ns3@\(v[^ :]*\).*#\1#p' ARA/.github/workflows/ns3.yml | head -1)" \
     https://github.com/swarm-routing/swarm-adapter-ns3.git
-# only for the comparison harness ("Run"): ns3-tools at the release ns3.yml names
-git clone --branch "$(sed -n 's#.*routing-bench=swarm-routing/ns3-tools@\(v[^:]*\):.*#\1#p' ARA/.github/workflows/ns3.yml | head -1)" \
-    https://github.com/swarm-routing/ns3-tools.git
+# only for the comparison harness ("Run"): sim-tools at the release ns3.yml names
+git clone --branch "$(sed -n 's#.*routing-bench=swarm-routing/sim-tools@\(v[^:]*\):.*#\1#p' ARA/.github/workflows/ns3.yml | head -1)" \
+    https://github.com/swarm-routing/sim-tools.git
 cd ARA
 ```
 
 All three checkouts sit side by side; the commands below mount them as
-`../swarm-adapter-ns3` and `../ns3-tools`. There are no submodules.
+`../swarm-adapter-ns3` and `../sim-tools`. There are no submodules.
 
 ## Dependencies
 
-- **swarm-core's `core/`** (the shared primitives): `swarm-core.lock` names
-  one swarm-core release, and `core/CMakeLists.txt` downloads its tarball by
-  URL and checks its SHA256. To work against a local, unreleased swarm-core,
-  configure with `-DSWARM_CORE_DIR=/path/to/ns3-swarm-core/core`. Nobody
-  edits the lock by hand: the `swarm-core / pin` check fails when a newer
-  release is out, and the org bot opens the bump PR.
+- **swarm-core's `core/`** (the shared primitives): its vcpkg port, in
+  manifest mode. `vcpkg.json` pins the version `swarm-core.lock` names, and
+  `vcpkg-configuration.json` the swarm-routing/vcpkg-registry baseline. Set
+  vcpkg up once, and set `VCPKG_ROOT` in every shell you build in:
+
+  ```bash
+  git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
+  "$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+  export VCPKG_ROOT="$HOME/vcpkg"
+  ```
+
+  To work against a local, unreleased swarm-core instead, set
+  `SWARM_CORE_DIR=/path/to/swarm-core/core` (with plain `cmake`:
+  `-DSWARM_CORE_DIR=...`). Nobody edits the lock or the vcpkg pins by hand:
+  the `swarm-core / pin` check fails when a newer release is out, and the org
+  bot opens the bump PR.
 - **ns-3**: from the `ns3-dev` image. The ns-3 module also needs the
   swarm-core ns-3 module (the checkout above) and, for the harness arm,
-  ns3-tools' `routing-bench`; CI fetches both at release tags
+  sim-tools' `routing-bench`; CI fetches both at release tags
   (`dependencies:` in `.github/workflows/ns3.yml`).
-- A vcpkg-based setup is planned (swarm-routing/.github#489), and this
-  repository pilots it: #176 takes swarm-core from its vcpkg port, and this
-  section changes with it. The convention today is CONTRIBUTING
-  "Dependencies".
+- The convention is CONTRIBUTING "Dependencies" (vcpkg mode).
 
 ## Build
 
 `core/` alone, with the same strict warnings as CI:
 
 ```bash
-cmake -S core -B build/core -DCMAKE_BUILD_TYPE=Debug
+cmake -S core -B build/core -DCMAKE_BUILD_TYPE=Debug \
+    -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 cmake --build build/core -j
 ```
 
@@ -85,10 +93,12 @@ docker run --rm -v "$PWD:/src/ara:ro" -v "$PWD/../swarm-adapter-ns3:/src/swarm-a
 
 ## Test
 
+All four need `VCPKG_ROOT` or `SWARM_CORE_DIR` (see "Dependencies").
+
 | What | Command | CI |
 | --- | --- | --- |
 | `core/` unit tests | `make core-test` | `core` (core.yml) |
-| `core/` under ASan + UBSan | `cmake -S core -B build/sanitized -DCMAKE_BUILD_TYPE=Debug -DARA_CORE_SANITIZE=ON && cmake --build build/sanitized -j && ctest --test-dir build/sanitized --output-on-failure` | `core` |
+| `core/` under ASan + UBSan | `cmake -S core -B build/sanitized -DCMAKE_BUILD_TYPE=Debug -DARA_CORE_SANITIZE=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" && cmake --build build/sanitized -j && ctest --test-dir build/sanitized --output-on-failure` | `core` |
 | `core/` tests, then the ns-3 suites (`test.py -s ara` and swarm-core's), strict warnings as errors | `make test` | `ci / ns-latest debug` |
 | the same on the sanitized image | `make test NS3_IMAGE=ghcr.io/swarm-routing/ns3-dev:latest-sanitized` | `ci / ns-latest sanitized` |
 
@@ -96,7 +106,7 @@ A passing suite prints `1 of 1 tests passed` for each module. CI also runs,
 on the image only: the delivery smoke (`routing-compare ... --protocols=ara`,
 see "Run"), the determinism gate (`ara-example --seed=N` twice, byte-identical), coverage for Codecov and SonarQube Cloud (report-only), and,
 weekly and on `main`, a canary leg that builds on swarm-core's and
-ns3-tools' `main` instead of their releases (it never fails the run).
+sim-tools' `main` instead of their releases (it never fails the run).
 
 ## Run
 
@@ -109,20 +119,20 @@ docker run --rm -v "$PWD:/src/ara:ro" -v "$PWD/../swarm-adapter-ns3:/src/swarm-a
     ns3-build-contrib --run "ara-example --seed=1" swarm-core=/src/swarm-adapter-ns3 ara=/src/ara/ns3
 ```
 
-The harness arm: `routing-compare`, from swarm-routing/ns3-tools, runs `ara`
+The harness arm: `routing-compare`, from swarm-routing/sim-tools, runs `ara`
 on a scenario and prints the `##RUN##` line (delivery ratio, delay,
-overhead) CI's smoke reads. With ns3-tools cloned next to this repository:
+overhead) CI's smoke reads. With sim-tools cloned next to this repository:
 
 ```bash
 docker run --rm -v "$PWD:/src/ara:ro" -v "$PWD/../swarm-adapter-ns3:/src/swarm-adapter-ns3:ro" \
-    -v "$PWD/../ns3-tools:/src/ns3-tools:ro" ghcr.io/swarm-routing/ns3-dev:latest-debug \
+    -v "$PWD/../sim-tools:/src/sim-tools:ro" ghcr.io/swarm-routing/ns3-dev:latest-debug \
     ns3-build-contrib --run "routing-compare --scenario=paper --nNodes=20 --time=30 --runs=1 --protocols=ara" \
-    swarm-core=/src/swarm-adapter-ns3 routing-bench=/src/ns3-tools/ns3/routing-bench ara=/src/ara/ns3
+    swarm-core=/src/swarm-adapter-ns3 routing-bench=/src/sim-tools/ns3/routing-bench ara=/src/ara/ns3
 ```
 
 Paired comparisons over many seeds (a change test, the anchor against the
 paper's trend) run on GitHub Actions, one cell per job, through
-`.github/workflows/benchmark-cell.yml` and ns3-tools' `ns3-campaign`; the
+`.github/workflows/benchmark-cell.yml` and sim-tools' `ns3-campaign`; the
 plans are in `tools/bench/campaigns/` and the procedure is AGENTS.md "Build &
 verify". Dispatching cells needs write access to this repository.
 
@@ -177,7 +187,7 @@ Where clang-format 18 has another name (Homebrew's `llvm@18`, say), pass it:
 | Workflow | Job (check name) | What it checks | Required |
 | --- | --- | --- | --- |
 | `core.yml` | `core` | `core/` alone: debug with strict warnings, ASan + UBSan, the `ara-core` CMake package, the benchmark scripts' self-tests, clang-format | yes |
-| `ns3.yml` | `ci / ns-latest debug`, `ci / ns-latest sanitized` | the module builds with strict warnings on the swarm-core and ns3-tools releases, the test suites pass, the delivery smoke, determinism | yes |
+| `ns3.yml` | `ci / ns-latest debug`, `ci / ns-latest sanitized` | the module builds with strict warnings on the swarm-core and sim-tools releases, the test suites pass, the delivery smoke, determinism | yes |
 | `ns3.yml` | `ci / format` | clang-format-18 on every `.h`/`.cc` | yes |
 | `licence.yml` | `headers / licence` | licence headers; `core/` includes nothing outside the standard library and swarm-core's `core/` at the pinned commit | yes |
 | `swarm-core-pin.yml` | `swarm-core / pin` | `swarm-core.lock` matches its release and no newer release is out | yes |
@@ -211,8 +221,11 @@ What each release must show is [roadmap.md](roadmap.md).
 - **The ns-3 build fails on a swarm-core symbol that CI does not complain
   about.** Your swarm-adapter-ns3 checkout is on `main`, not the release
   `ns3.yml`'s `dependencies:` names (`make build` warns); check out that tag.
-- **The first `core/` configure fails offline.** It downloads swarm-core's
-  release tarball; configure once online, or point `SWARM_CORE_DIR` at a
+- **`core/` does not find `swarm-coreConfig.cmake`.** The first configure ran
+  without the vcpkg toolchain, and `build/core` remembers that: set
+  `VCPKG_ROOT` (see "Dependencies"), delete `build/core` and configure again.
+- **The first `core/` configure fails offline.** vcpkg downloads the
+  registry and swarm-core's release tarball; configure once online, or point `SWARM_CORE_DIR` at a
   checkout's `core/`.
 - **A warning fails the build.** `--strict-warnings` turns warnings in this
   module's sources into errors (ns-3's and swarm-core's headers are exempt);
