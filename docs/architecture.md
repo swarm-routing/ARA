@@ -112,8 +112,8 @@ What happens when something goes wrong, with every switch at its default:
 | The source has no trail | drops the packet and starts a discovery |
 | A relay has no trail | drops the packet |
 | A packet arrives a second time (a loop) | sends it back flagged `DuplicateError`; the hop that gets it back removes that trail |
-| The MAC gives up on a next hop | removes that trail and tries another; without one, a relay sends the packet back flagged `Backtrack`, and the source drops it and starts a discovery |
-| A packet comes back flagged `Backtrack` | the same, one hop earlier; at the source, without another trail, it is dropped and a discovery starts |
+| The MAC gives up on a next hop | removes that trail and tries another; without one, a relay sends the packet back flagged `Backtrack`, and the source drops it and starts a discovery, unless one for that destination already runs or `maxDiscoveries` are running |
+| A packet comes back flagged `Backtrack` | the same, one hop earlier; at the source, without another trail, it is dropped and a discovery starts, with the same exceptions |
 | No backward ant arrives in time | sends the forward ant again if new data for that destination has come, up to `maxDiscoveryRetries` times |
 | The node shuts down or crashes | forgets every trail, history and discovery (`Router::reset`) |
 

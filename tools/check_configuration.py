@@ -28,16 +28,18 @@ FIELD = re.compile(r"^core/ara-config\.h: ara::core::Config: (\S+) (\w+) = (.+);
 FIELDS = "core/ara-config.h: ara::core::Config: "
 ATTRIBUTES = ": TypeId ns3::ara::RoutingProtocol: attribute "
 ATTRIBUTE = re.compile(
-    r"^\S+: TypeId ns3::ara::RoutingProtocol: attribute (\w+): \w+Value\((.+?)\); Make(\w+)Checker(?:<\w+>)?\((.*)\)$"
+    r"^\S+: TypeId ns3::ara::RoutingProtocol: attribute (\w+): \w+Value\((.+?)\); Make(\w+)Checker(?:<(\w+)>)?\((.*)\)$"
 )
 HEADER = ["Name", "Type", "Default", "Unit", "Range", "Source", "Set by"]
 
 
-def allowed(kind, args):
-    """The Range cell for an attribute's checker."""
+def allowed(kind, ctype, args):
+    """The Range cell for an attribute's checker; an integer type's maximum is its upper bound."""
     if kind == "Boolean":
         return "`true`, `false`"
     low, _, high = (a.strip() for a in args.partition(","))
+    if not high and (bits := re.fullmatch(r"(u?)int(\d+)_t", ctype or "")):
+        high = str(2 ** (int(bits[2]) - (not bits[1])) - 1)
     text = "> 0" if low == "positive" else f">= {number(low)}"
     return f"{text}, <= {number(high)}" if high else text
 
@@ -64,15 +66,15 @@ def expected(record):
             if ATTRIBUTES in line:
                 problems.append(f"cannot read: {line}")
             continue
-        attribute, value, kind, args = m.groups()
+        attribute, value, kind, ctype, args = m.groups()
         if value.startswith("d."):
             field = value[2:]
             if field in rows:
                 problems.append(f"{field}: two attributes, {rows[field][3]} and {attribute}")
-            rows[field] = (*fields[field], allowed(kind, args), attribute)
+            rows[field] = (*fields[field], allowed(kind, ctype, args), attribute)
             left.pop(field, None)
         else:  # an adapter switch, no field of the core's
-            rows[attribute] = ("bool", number(value), allowed(kind, args), attribute)
+            rows[attribute] = ("bool", number(value), allowed(kind, ctype, args), attribute)
     for field, (kind, default) in left.items():
         rows[field] = (kind, default, None, None)  # no attribute: the row says `rebuild`
     return rows, problems
@@ -139,12 +141,13 @@ def self_test():
         "x.cc: TypeId ns3::ara::RoutingProtocol: attribute Rate: DoubleValue(d.rate); MakeDoubleChecker<double>(positive, 1.0)\n"
         "x.cc: TypeId ns3::ara::RoutingProtocol: attribute Wait: DoubleValue(d.wait); MakeDoubleChecker<double>(0.0)\n"
         "x.cc: TypeId ns3::ara::RoutingProtocol: attribute Ants: BooleanValue(false); MakeBooleanChecker()\n"
+        "x.cc: TypeId ns3::ara::RoutingProtocol: attribute Cap: UintegerValue(d.cap); MakeUintegerChecker<uint16_t>(1)\n"
     )
     good = (
         "# C\n\n## Parameters\n\n| " + " | ".join(HEADER) + " |\n|" + "---|" * 7 + "\n"
         "| `rate` (x) | `double` | `0.1` | none | > 0, <= 1 | s | `Rate` |\n"
         "| `wait` (x) | `Time` | `0.01` | s | >= 0 | s | `Wait` |\n"
-        "| `cap` (x) | `size_t` | `64` | entries | any | s | rebuild |\n"
+        "| `cap` (x) | `size_t` | `64` | entries | >= 1, <= 65535 | s | `Cap` |\n"
         "| `Ants` (x) | `bool` | `false` | none | `true`, `false` | s | `Ants` |\n\n## Next\n"
     )
     cases = [
@@ -171,6 +174,7 @@ def self_test():
             "a default that differs in the eighth digit",
             record.replace("rate = 0.1;", "rate = 0.10000001;"),
         ),
+        ("a wider integer type", record.replace("uint16_t", "uint32_t")),
         ("a field it cannot read", record + FIELDS + "bool extra{false};\n"),
         ("an attribute it cannot read", record + "x.cc" + ATTRIBUTES + "Extra: StringValue(x)\n"),
         (
