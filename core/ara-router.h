@@ -208,7 +208,9 @@ public:
 
     /// Reports to `observer` from now on (null: none, the default; one pointer
     /// check per event). The observer must outlive the router. The trail
-    /// table's size is reported again at its next change.
+    /// table's size is reported again at its next change. An observer must not
+    /// call this router from a report, not even to read; the router tolerates
+    /// it: what it reports has already happened.
     void setObserver(swarm::core::IRouterObserver* observer);
 
     /// Node lifecycle (#100): forgets every trail, the FANT, BANT and data
@@ -307,6 +309,8 @@ private:
     /// lazyDecay: ages `dest`'s row from its timestamp to now, dropping the
     /// entries below expiryThreshold as age() does.
     void ageRow(NodeAddress dest);
+    /// Tells the observer of the removals in expiring_, already made.
+    void reportRemoved();
     /// minimumPheromone (#335): an aged value, held at expiryThreshold.
     double floored(double value) const { return std::max(value, config_.expiryThreshold); }
     /// lazyDecay, on a full table: ages every row to now. True when that
@@ -384,7 +388,7 @@ private:
     std::vector<swarm::core::PheromoneTable::Entry> rowScratch_;
     swarm::core::IRouterObserver* observer_ = nullptr;
     std::optional<std::size_t> reportedEntries_;  ///< table size the observer last heard
-    /// age()'s scratch: the (destination, neighbour) entries about to expire.
+    /// The (destination, neighbour) entries just removed, for reportRemoved().
     std::vector<std::pair<NodeAddress, NodeAddress>> expiring_;
     /// dataHop()'s scratch: the selection weights of one row, reused.
     std::vector<swarm::core::WeightedHop> weights_;

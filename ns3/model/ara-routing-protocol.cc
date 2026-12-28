@@ -598,24 +598,26 @@ void RoutingProtocol::SendDataFants(Ipv4Address dst) {
     // packet with no trail, or an own packet with no FANT left, which the
     // discovery cap refused) is dropped, as without the switch.
     const swarm::core::NodeAddress dest = ToNodeAddress(dst);
-    std::deque<uint32_t>& pending = m_pendingFants[dest];
     std::vector<DeferredPacket> rest;
     for (DeferredPacket& e : GetDeferredQueue()->Release(dst)) {
-        if (pending.empty() || !IsMyAddress(e.header.GetSource())) {
+        // looked up for each packet: a sink of AntTx may take the node down,
+        // which clears the pending FANTs
+        const auto pending = m_pendingFants.find(dest);
+        if (pending == m_pendingFants.end() || !IsMyAddress(e.header.GetSource())) {
             rest.push_back(std::move(e));
             continue;
         }
         const core::AntMessage fant{
-            core::AntType::Forward, m_router->self(), dest, pending.front(), 0, m_antTtl};
-        pending.pop_front();
+            core::AntType::Forward, m_router->self(), dest, pending->second.front(), 0, m_antTtl};
+        pending->second.pop_front();
+        if (pending->second.empty()) {
+            m_pendingFants.erase(pending);
+        }
         Ptr<Packet> p = e.packet->Copy();
         p->AddHeader(e.header);
         p->AddHeader(AntHeader(fant));
         m_antTx(static_cast<uint8_t>(fant.type), true);
         BroadcastControl(TagAnt(p));
-    }
-    if (pending.empty()) {
-        m_pendingFants.erase(dest);
     }
     if (!rest.empty()) {
         GetDeferredQueue()->Requeue(std::move(rest));

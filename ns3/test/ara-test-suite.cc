@@ -1262,6 +1262,128 @@ private:
     Outcome m_out;
 };
 
+/// swarm-adapter-ns3 allows Shutdown, Crash and Start from a trace sink: the
+/// core that reports is then still at work (#481). On the 4-node line, one
+/// node goes down at its first or fifth report of each trace source and is up
+/// again from the same sink or 0.5 s later; delivery resumes.
+class DownFromSinkTestCase : public TestCase {
+public:
+    DownFromSinkTestCase() : TestCase("lifecycle: a trace sink may take its node down and up") {}
+
+private:
+    struct Case {
+        std::string on;    ///< the trace source
+        uint32_t node;     ///< whose
+        uint32_t report;   ///< its how-many-th
+        double downFor;    ///< seconds; 0: up again from the same sink
+        std::string flag;  ///< an attribute switched on, or none
+    };
+
+    void DoRun() override {
+        std::map<std::string, uint32_t> downs;
+        for (const std::string flag : {"", "LazyDecay", "DataAsFant"}) {
+            for (const std::string on :
+                 {"RouteChanged", "DataDecision", "ControlTx", "ControlRx", "StateSize", "AntTx"}) {
+                for (const uint32_t node : {0u, 1u, 3u}) {  // source, relay, destination
+                    for (const uint32_t report : {1u, 5u}) {
+                        const Case c{on, node, report, report == 1 ? 0.0 : 0.5, flag};
+                        Run(c);
+                        if (m_downAt < 0) {
+                            continue;  // that node has no such report
+                        }
+                        ++downs[on];
+                        NS_TEST_EXPECT_MSG_GT(m_last, m_downAt + c.downFor,
+                                              flag << ' ' << on << " report " << report
+                                                   << " at node " << node << ": delivery resumes");
+                    }
+                }
+            }
+        }
+        NS_TEST_EXPECT_MSG_EQ(downs.size(), 6u, "every trace source took a node down");
+    }
+
+    void Run(const Case& c) {
+        m_downAt = -1;
+        m_last = -1;
+        m_seen = 0;
+        SwarmCoreSeed(1);
+        NodeContainer nodes;
+        nodes.Create(4);
+        NetDeviceContainer devs = LineOfWifiNodes(nodes);
+        AraHelper ara;
+        if (!c.flag.empty()) {
+            ara.Set(c.flag, BooleanValue(true));
+        }
+        ara.Install(nodes);
+        Ipv4AddressHelper a;
+        a.SetBase("10.1.0.0", "255.255.255.0");
+        Ipv4InterfaceContainer ifs = a.Assign(devs);
+        int64_t stream = ara.AssignStreams(nodes, 0);
+        stream += WifiHelper::AssignStreams(devs, stream);
+        InternetStackHelper().AssignStreams(nodes, stream);
+
+        Ptr<Socket> sink = Socket::CreateSocket(nodes.Get(3), UdpSocketFactory::GetTypeId());
+        sink->Bind(InetSocketAddress(Ipv4Address::GetAny(), kDataPort));
+        sink->SetRecvCallback(MakeCallback(&DownFromSinkTestCase::Receive, this));
+        Ptr<Socket> src = Socket::CreateSocket(nodes.Get(0), UdpSocketFactory::GetTypeId());
+        const Ipv4Address dst = ifs.GetAddress(3);
+        for (uint32_t k = 0; k < 14; ++k) {
+            Simulator::Schedule(Seconds(1.0 + 0.25 * k), [src, dst]() {
+                src->SendTo(Create<Packet>(64), 0, InetSocketAddress(dst, kDataPort));
+            });
+        }
+        ns3::ara::RoutingProtocol* p =
+            PeekPointer(nodes.Get(c.node)->GetObject<ns3::ara::RoutingProtocol>());
+        const auto report = [this, &c, p]() {
+            if (++m_seen != c.report) {
+                return;
+            }
+            m_downAt = Simulator::Now().GetSeconds();
+            p->Crash();
+            if (c.downFor > 0) {
+                Simulator::Schedule(Seconds(c.downFor), &SwarmRoutingBase::Start, p);
+            } else {
+                p->Start();
+            }
+        };
+        if (c.on == "RouteChanged") {
+            p->TraceConnectWithoutContext(
+                c.on, Callback<void, Ipv4Address, Ipv4Address, bool>(
+                          [report](Ipv4Address, Ipv4Address, bool) { report(); }));
+        } else if (c.on == "DataDecision") {
+            p->TraceConnectWithoutContext(
+                c.on, Callback<void, Ipv4Address, swarm::core::RouteAction>(
+                          [report](Ipv4Address, swarm::core::RouteAction) { report(); }));
+        } else if (c.on == "ControlTx") {
+            p->TraceConnectWithoutContext(c.on,
+                                          Callback<void, uint8_t, bool, uint32_t>(
+                                              [report](uint8_t, bool, uint32_t) { report(); }));
+        } else if (c.on == "StateSize") {
+            p->TraceConnectWithoutContext(c.on, Callback<void, uint32_t, uint32_t>(
+                                                    [report](uint32_t, uint32_t) { report(); }));
+        } else if (c.on == "AntTx") {
+            p->TraceConnectWithoutContext(
+                c.on, Callback<void, uint8_t, bool>([report](uint8_t, bool) { report(); }));
+        } else {
+            p->TraceConnectWithoutContext(
+                c.on, Callback<void, uint8_t, uint32_t>([report](uint8_t, uint32_t) { report(); }));
+        }
+        Simulator::Stop(Seconds(6.0));
+        Simulator::Run();
+        Simulator::Destroy();
+    }
+
+    void Receive(Ptr<Socket> socket) {
+        while (socket->Recv()) {
+            m_last = Simulator::Now().GetSeconds();
+        }
+    }
+
+    double m_downAt = -1;  ///< when the node went down (s)
+    double m_last = -1;    ///< the last delivery (s)
+    uint32_t m_seen = 0;
+};
+
 /// OneRetryOnFailure (#138) on a real MAC: the source S (10.1.0.1) holds
 /// trails toward D (10.1.0.5) over R1, R2 and R3, strongest first; R1 and R2
 /// leave its range before the packet goes, so both links fail at the MAC
@@ -1476,6 +1598,7 @@ public:
         AddTestCase(new FloodBackwardAntsTestCase, TestCase::Duration::QUICK);
         AddTestCase(new OneRetryOnFailureTestCase, TestCase::Duration::QUICK);
         AddTestCase(new LifecycleTestCase, TestCase::Duration::QUICK);
+        AddTestCase(new DownFromSinkTestCase, TestCase::Duration::QUICK);
         AddTestCase(new DataAsFantTestCase, TestCase::Duration::QUICK);
         AddTestCase(new LazyDecayTestCase, TestCase::Duration::QUICK);
         AddTestCase(new MinimumPheromoneTestCase, TestCase::Duration::QUICK);
