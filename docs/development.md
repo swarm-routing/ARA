@@ -59,11 +59,17 @@ All three checkouts sit side by side; the commands below mount them as
   export VCPKG_ROOT="$HOME/vcpkg"
   ```
 
-  To work against a local, unreleased swarm-core instead, set
-  `SWARM_CORE_DIR=/path/to/swarm-core/core` (with plain `cmake`:
-  `-DSWARM_CORE_DIR=...`). Nobody edits the lock or the vcpkg pins by hand:
-  the `swarm-core / pin` check fails when a newer release is out, and the org
-  bot opens the bump PR.
+  To work against a local, unreleased swarm-core instead, name its `core/`
+  directory; vcpkg is not needed then:
+
+  ```bash
+  make core-test SWARM_CORE_DIR=/path/to/swarm-core/core
+  # with plain cmake: this option in place of -DCMAKE_TOOLCHAIN_FILE, in its own build directory
+  cmake -S core -B build/core-local -DCMAKE_BUILD_TYPE=Debug -DSWARM_CORE_DIR=/path/to/swarm-core/core
+  ```
+
+  Nobody edits the lock or the vcpkg pins by hand: the `swarm-core / pin`
+  check fails when a newer release is out, and the org bot opens the bump PR.
 - **ns-3**: from the `ns3-dev` image. The ns-3 module also needs the
   swarm-core ns-3 module (the checkout above) and, for the harness arm,
   sim-tools' `routing-bench`; CI fetches both at release tags
@@ -93,12 +99,14 @@ docker run --rm -v "$PWD:/src/ara:ro" -v "$PWD/../swarm-adapter-ns3:/src/swarm-a
 
 ## Test
 
-All four need `VCPKG_ROOT` or `SWARM_CORE_DIR` (see "Dependencies").
+All four build `core/`, so they need `VCPKG_ROOT` exported. For a local
+swarm-core, add `SWARM_CORE_DIR=...` to a `make` command, or replace the
+toolchain option in the `cmake` one (see "Dependencies").
 
 | What | Command | CI |
 | --- | --- | --- |
 | `core/` unit tests | `make core-test` | `core` (core.yml) |
-| `core/` under ASan + UBSan | `cmake -S core -B build/sanitized -DCMAKE_BUILD_TYPE=Debug -DARA_CORE_SANITIZE=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" && cmake --build build/sanitized -j && ctest --test-dir build/sanitized --output-on-failure` | `core` |
+| `core/` under ASan + UBSan | `cmake -S core -B build/sanitized -DCMAKE_BUILD_TYPE=Debug -DARA_CORE_SANITIZE=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" && cmake --build build/sanitized -j && ctest --test-dir build/sanitized --output-on-failure --no-tests=error` | `core` |
 | `core/` tests, then the ns-3 suites (`test.py -s ara` and swarm-core's), strict warnings as errors | `make test` | `ci / ns-latest debug` |
 | the same on the sanitized image | `make test NS3_IMAGE=ghcr.io/swarm-routing/ns3-dev:latest-sanitized` | `ci / ns-latest sanitized` |
 

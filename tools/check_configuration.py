@@ -28,7 +28,7 @@ FIELD = re.compile(r"^core/ara-config\.h: ara::core::Config: (\S+) (\w+) = (.+);
 FIELDS = "core/ara-config.h: ara::core::Config: "
 ATTRIBUTES = ": TypeId ns3::ara::RoutingProtocol: attribute "
 ATTRIBUTE = re.compile(
-    r"^\S+: TypeId ns3::ara::RoutingProtocol: attribute (\w+): \w+Value\((.+?)\); Make(\w+)Checker(?:<(\w+)>)?\((.*)\)$"
+    r"^\S+: TypeId ns3::ara::RoutingProtocol: attribute (\w+): \w+Value\(([^;]+)\); Make(\w+)Checker(?:<(\w+)>)?\((.*)\)$"
 )
 HEADER = ["Name", "Type", "Default", "Unit", "Range", "Source", "Set by"]
 
@@ -48,6 +48,8 @@ def number(text):
     """A number as the page writes it: 0.010 is 0.01, 1.0 is 1; no digit is lost."""
     if text in ("true", "false"):
         return text
+    if re.fullmatch(r"-?\d+", text):
+        return text  # as written: a float would round a 64-bit bound
     value = float(text)
     return str(int(value)) if value.is_integer() else repr(value)
 
@@ -183,6 +185,10 @@ def self_test():
         ),
     ]
     failed += [name for name, changed in records if len(compare(changed, good)) != 1]
+    for bits, high in ((32, "4294967295"), (64, "18446744073709551615")):
+        wider = record.replace("uint16_t", f"uint{bits}_t")
+        if compare(wider, good.replace("65535", high)):
+            failed.append(f"the exact bound of uint{bits}_t")
     failed += ["an empty record"] if len(compare("", good)) != 1 else []
     print(f"self-test: FAIL: {', '.join(failed)}" if failed else "self-test: ok")
     return 1 if failed else 0
