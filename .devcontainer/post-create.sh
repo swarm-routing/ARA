@@ -16,7 +16,8 @@ set -euo pipefail
 unset GIT_DIR GIT_WORK_TREE  # set by a git hook, they would redirect every git call below
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-workflow=$(grep -l 'uses: .*/reusable-ns3-ci\.yml@' .github/workflows/*.yml | head -n 1)
+# || true: no match is an exit 1, and set -e would end the script before the message
+workflow=$(grep -l 'uses: .*/reusable-ns3-ci\.yml@' .github/workflows/*.yml | head -n 1) || true
 [ -n "$workflow" ] || { echo "post-create: no workflow calls reusable-ns3-ci.yml" >&2; exit 1; }
 
 # the value of a `key:` in the workflow: one line, or the lines of a `|`, `|-` or `|+` block
@@ -61,7 +62,13 @@ for dep in $(value dependencies); do  # name=owner/repo@tag[:subdirectory]
     fi
   else
     echo ">> $name: cloning $repo $ref into $dir"
-    git -c advice.detachedHead=false clone -q --depth 1 --branch "$ref" "https://github.com/$repo" "$dir"
+    # under a temporary name first: a clone cut short must not pass for a checkout next time
+    part=$(mktemp -d "$dir.XXXXXX")
+    trap 'rm -rf -- "$part"' EXIT
+    git -c advice.detachedHead=false clone -q --depth 1 --branch "$ref" "https://github.com/$repo" "$part"
+    chmod 755 "$part"  # mktemp's is 700
+    mv -T -- "$part" "$dir"
+    trap - EXIT
   fi
   dirs+=("$name=$dir/$sub")
 done

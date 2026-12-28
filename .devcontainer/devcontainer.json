@@ -22,6 +22,8 @@
   "remoteUser": "root",
 
   "postCreateCommand": "bash .devcontainer/post-create.sh",
+  // the editor connects once the module is built and tested, not in the middle of it
+  "waitFor": "postCreateCommand",
 
   "customizations": {
     "vscode": {
