@@ -159,14 +159,13 @@ and preventive actions), and how: [docs/rcapa/README.md](docs/rcapa/README.md).
 
 What is planned and in progress here: the issues labelled [`epic`](https://github.com/swarm-routing/ARA/issues?q=label%3Aepic). An epic's open sub-issues carry a `priority:*` and a `model:*` label, so a contributor or an AI agent can pick one up ([how issues work](https://github.com/swarm-routing/.github/blob/main/CONTRIBUTING.md#issues)). The whole org's plan: the [roadmap](https://github.com/swarm-routing/.github/blob/main/ROADMAP.md#epics).
 
-| Epic | Status | Sub-issues closed |
-|------|--------|-------------------|
-| [#173](https://github.com/swarm-routing/ARA/issues/173) developer experience: a newcomer can build, test and contribute from the docs alone | In progress | 3 / 4 |
+No open epic: the work here is tracked as single issues.
 
-<details><summary>Closed: 1 epic</summary>
+<details><summary>Closed: 2 epics</summary>
 
 | Epic | Closed |
 |------|--------|
+| [#173](https://github.com/swarm-routing/ARA/issues/173) developer experience: a newcomer can build, test and contribute from the docs alone | Done 2026-12-28 |
 | [#3](https://github.com/swarm-routing/ARA/issues/3) ARA as a standalone hexagonal protocol (Phase 3) | Done 2026-12-25 |
 
 </details>
