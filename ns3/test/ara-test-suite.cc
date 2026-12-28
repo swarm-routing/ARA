@@ -1265,7 +1265,10 @@ private:
 /// swarm-adapter-ns3 allows Shutdown, Crash and Start from a trace sink: the
 /// core that reports is then still at work (#481). On the 4-node line, one
 /// node goes down at its first or fifth report of each trace source and is up
-/// again from the same sink or 0.5 s later; delivery resumes.
+/// again from the same sink or 0.5 s later. Delivery resumes, except over a
+/// relay that restarts while the source holds a trail through it: that relay
+/// has no trail and drops the data without a word, so the source keeps its
+/// trail (#282). BacktrackWithoutTrail tells it, and delivery resumes there too.
 class DownFromSinkTestCase : public TestCase {
 public:
     DownFromSinkTestCase() : TestCase("lifecycle: a trace sink may take its node down and up") {}
@@ -1281,7 +1284,7 @@ private:
 
     void DoRun() override {
         std::map<std::string, uint32_t> downs;
-        for (const std::string flag : {"", "LazyDecay", "DataAsFant"}) {
+        for (const std::string flag : {"", "LazyDecay", "DataAsFant", "BacktrackWithoutTrail"}) {
             for (const std::string on :
                  {"RouteChanged", "DataDecision", "ControlTx", "ControlRx", "StateSize", "AntTx"}) {
                 for (const uint32_t node : {0u, 1u, 3u}) {  // source, relay, destination
@@ -1292,6 +1295,9 @@ private:
                             continue;  // that node has no such report
                         }
                         ++downs[on];
+                        if (on == "DataDecision" && node == 1 && flag != "BacktrackWithoutTrail") {
+                            continue;  // the relay's first decision is on data: see above
+                        }
                         NS_TEST_EXPECT_MSG_GT(m_last, m_downAt + c.downFor,
                                               flag << ' ' << on << " report " << report
                                                    << " at node " << node << ": delivery resumes");
@@ -1299,7 +1305,13 @@ private:
                 }
             }
         }
-        NS_TEST_EXPECT_MSG_EQ(downs.size(), 6u, "every trace source took a node down");
+        // Of 24 each, so that a case which stops firing is noticed (#484).
+        const std::map<std::string, uint32_t> expected{{"RouteChanged", 12}, {"DataDecision", 24},
+                                                       {"ControlTx", 12},    {"ControlRx", 12},
+                                                       {"StateSize", 12},    {"AntTx", 12}};
+        for (const auto& [on, count] : expected) {
+            NS_TEST_EXPECT_MSG_EQ(downs[on], count, on << ": cases that took a node down");
+        }
     }
 
     void Run(const Case& c) {
