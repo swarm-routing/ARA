@@ -87,8 +87,9 @@ Two cases this repository meets often:
   ([wire-format.md](wire-format.md), "The v1.0.0 contract").
 
 Commit titles drive the bump (Commitizen, `.cz.toml`): `feat:` is a minor,
-`fix:` a patch, and a breaking change is marked `feat!:` / `fix!:` or with a
-`BREAKING CHANGE:` footer.
+`fix:` a patch, and a breaking change is marked `feat!:` / `fix!:`. A
+`BREAKING CHANGE:` footer in the PR's body explains the change but does not mark
+it: the squash commit on `main` takes the title, not the body.
 
 ## Deprecation
 

@@ -33,11 +33,10 @@ golden-bytes test cover those.
 prints the difference. With --base, it also compares the record at REF with
 the current record. A line removed or changed since REF is a breaking change
 (docs/api-policy.md, Versions), so the check fails unless TITLE (the PR
-title, the commit on main) is marked breaking: `type!:` or `type(scope)!:`,
-or a `BREAKING CHANGE` text. Lines that are only added need no mark. The
-last line is the verdict (`api surface: ok` or `api surface: FAIL`); the exit
-status is 0 or 1. Standard library only; --base needs `git` and REF in the
-local repository.
+title, the commit on main) is marked breaking: `type!:` or `type(scope)!:`.
+Lines that are only added need no mark. The last line is the verdict
+(`api surface: ok` or `api surface: FAIL`); the exit status is 0 or 1.
+Standard library only; --base needs `git` and REF in the local repository.
 """
 
 import os
@@ -321,7 +320,7 @@ def removed_since(base_text, current_text):
 
 
 def marked_breaking(title):
-    return bool(BREAKING_TITLE.match(title)) or "BREAKING CHANGE" in title
+    return bool(BREAKING_TITLE.match(title))
 
 
 def check(base=None, title=None):
@@ -358,7 +357,7 @@ def check(base=None, title=None):
         if removed and not marked_breaking(title or ""):
             problems += 1
             print(
-                f"FAIL {len(removed)} recorded line(s) removed or changed since {base}, and the title is not marked breaking (type!: or BREAKING CHANGE):"
+                f"FAIL {len(removed)} recorded line(s) removed or changed since {base}, and the title is not marked breaking (put a ! before its colon, as in feat!:):"
             )
             for line in removed:
                 print(f"  - {line}")
@@ -468,7 +467,7 @@ def self_test():
     assert removed_since(base, "# c\na\nb2\n") == ["b"]
     assert marked_breaking("feat(core)!: drop x")
     assert marked_breaking("refactor!: drop x")
-    assert marked_breaking("feat: x\n\nBREAKING CHANGE: y")
+    assert not marked_breaking("feat: x\n\nBREAKING CHANGE: y")
     assert not marked_breaking("feat(core): add x")
     assert not marked_breaking("feat(core): mention ! in text")
     # the repository's own sources parse, and the record is deterministic
