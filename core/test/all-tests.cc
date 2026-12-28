@@ -35,7 +35,7 @@ constexpr std::array<NamedTest, 57> kTests{{
     {"data: one packet a second keeps both trails alive", TestDataKeepsTrailsAlive},
     {"observer: every callback, from a recording observer", TestObserverCallbacks},
     {"observer: reads only, same decisions and trace with one", TestObserverIsReadOnly},
-    {"observer: a report may call the router back", TestObserverMayCallBack},
+    {"observer: a call back from a report is tolerated", TestObserverMayCallBack},
     {"duplicates: a seen key is a loop; DUPLICATE_ERROR drops that link", TestDuplicateData},
     {"route failure: the failed link is dropped, another trail taken", TestFailureTakesAnotherLink},
     {"route failure: no other trail, back to the previous hop", TestFailureBacktracks},

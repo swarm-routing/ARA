@@ -273,7 +273,7 @@ void lay(Harness& h, NodeAddress dest, NodeAddress over, std::uint32_t seq, std:
 
 }  // namespace
 
-// An observer (a trace sink, in ns-3) may use the router it hears: the table
+// An observer must not use the router it hears, but is tolerated: the table
 // is changed before it is told, and nothing the router still walks can move.
 void TestObserverMayCallBack(Checker& c) {
     const Time t = expiryTime(Config{});

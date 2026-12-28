@@ -208,8 +208,9 @@ public:
 
     /// Reports to `observer` from now on (null: none, the default; one pointer
     /// check per event). The observer must outlive the router. The trail
-    /// table's size is reported again at its next change. A report may call back
-    /// into this router: what it tells has already happened.
+    /// table's size is reported again at its next change. An observer must not
+    /// call this router from a report, not even to read; the router tolerates
+    /// it: what it reports has already happened.
     void setObserver(swarm::core::IRouterObserver* observer);
 
     /// Node lifecycle (#100): forgets every trail, the FANT, BANT and data
