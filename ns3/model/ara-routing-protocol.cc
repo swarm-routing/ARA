@@ -192,7 +192,13 @@ TypeId RoutingProtocol::GetTypeId() {
                               MakeUintegerChecker<uint32_t>(1))
                 .AddTraceSource("AntTx", "An ant this node sent (type byte, broadcast).",
                                 MakeTraceSourceAccessor(&RoutingProtocol::m_antTx),
-                                "ns3::ara::RoutingProtocol::AntTxCallback");
+                                "ns3::ara::RoutingProtocol::AntTxCallback")
+                .AddTraceSource("DataDiscard",
+                                "A data packet this node discarded with no ns-3 drop to report it "
+                                "(IP header, packet, reason; #468). Data without a route and data "
+                                "the MAC gave up on have their own ns-3 traces.",
+                                MakeTraceSourceAccessor(&RoutingProtocol::m_dataDiscard),
+                                "ns3::ara::RoutingProtocol::DataDiscardCallback");
         SwarmRoutingBase::SetKindNames(t, core::kAntKindNames);
         return t;
     }();
@@ -454,10 +460,13 @@ bool RoutingProtocol::OnDataReceived(Ptr<const Packet> p, const Ipv4Header& head
         // [G02] §3.2: `prev` saw this packet before; that link goes. The copy
         // is dropped: the original is still on its way.
         m_router->onDuplicateError(dest, ToNodeAddress(prev));
+        m_dataDiscard(header, p, DiscardReason::Loop);
         return false;
     case DataFlagTag::Backtrack:
         // [G02] §3.3: `prev` had no other trail and sent the packet back.
-        CarryOut(m_router->onRouteFailure(KeyOf(header), ToNodeAddress(prev)), p, header);
+        if (!CarryOut(m_router->onRouteFailure(KeyOf(header), ToNodeAddress(prev)), p, header)) {
+            m_dataDiscard(header, p, DiscardReason::NoOtherTrail);
+        }
         return false;
     case DataFlagTag::None:
         break;
@@ -481,7 +490,9 @@ bool RoutingProtocol::OnDataReceived(Ptr<const Packet> p, const Ipv4Header& head
     // drops the packet). On, "No other link" ([G02] §3.3): back to `prev`,
     // flagged, and the packet goes no further here.
     if (m_backtrackWithoutTrail && m_router->peekNextHop(dest) == swarm::core::kInvalidAddress) {
-        CarryOut(m_router->onNoTrail(KeyOf(header), ToNodeAddress(prev)), p, header);
+        if (!CarryOut(m_router->onNoTrail(KeyOf(header), ToNodeAddress(prev)), p, header)) {
+            m_dataDiscard(header, p, DiscardReason::NoOtherTrail);
+        }
         return false;
     }
     return true;
@@ -493,6 +504,7 @@ void RoutingProtocol::OnDataUndelivered(Ptr<const Packet> p, const Ipv4Header& h
     // knows the hop the packet came from; the base's `prev` (from the
     // previous-hop tag, 0.0.0.0 at the source) covers a key the history has
     // evicted while the packet waited at the MAC.
+    // A Drop here needs no DataDiscard: the MAC's drop has reported the packet.
     if (m_router && failedNext != Ipv4Address()) {
         CarryOut(m_router->onRouteFailure(KeyOf(header), ToNodeAddress(failedNext),
                                           prev == Ipv4Address() ? swarm::core::kInvalidAddress
@@ -501,10 +513,10 @@ void RoutingProtocol::OnDataUndelivered(Ptr<const Packet> p, const Ipv4Header& h
     }
 }
 
-void RoutingProtocol::CarryOut(const core::FailureDecision& d, Ptr<const Packet> p,
+bool RoutingProtocol::CarryOut(const core::FailureDecision& d, Ptr<const Packet> p,
                                const Ipv4Header& header) {
     if (d.decision.action != swarm::core::RouteAction::Unicast) {
-        return;  // Drop: at the source a discovery has started (no buffering, #4)
+        return false;  // Drop: at the source a discovery has started (no buffering, #4)
     }
     const Ipv4Address next = ToIpv4Address(d.decision.nextHop);
     if (!d.backtrack) {
@@ -512,6 +524,7 @@ void RoutingProtocol::CarryOut(const core::FailureDecision& d, Ptr<const Packet>
         m_router->onDataSent(ToNodeAddress(header.GetDestination()), d.decision.nextHop);
     }
     ResendData(Flagged(p, d.backtrack ? DataFlagTag::Backtrack : DataFlagTag::None), header, next);
+    return true;
 }
 
 void RoutingProtocol::OnDataForwarded(Ptr<const Packet> p, const Ipv4Header& header,

@@ -8,11 +8,19 @@
 // `adaptive` arm used, so v2.5.0's command lines run the new module unchanged.
 // The two never share a build: a duplicate name aborts.
 #include "ns3/ara-helper.h"
+#include "ns3/ara-routing-protocol.h"
 #include "ns3/routing-bench-arm.h"
 
 namespace ns3 {
 namespace ara {
 namespace {
+
+/// DataDiscard (#468) into the harness's book of each packet's fate: a route
+/// drop, since the node had no trail left for it, or its trail was a loop.
+void BookDiscard(bench::Measurement* m, const Ipv4Header& ip, Ptr<const Packet> p,
+                 RoutingProtocol::DiscardReason) {
+    m->BookPacketFate(ip, p, bench::PacketFate::Route);
+}
 
 class AraArm : public bench::Arm {
 public:
@@ -35,8 +43,14 @@ public:
     // ARA sends a packet again after a MAC loss, so it can be lost on several
     // hops: its drops are booked per packet (its terminal fate), not per loss
     // event (#467). UDP only, as the harness keys a packet by (flow, seq).
+    // The packets ARA discards without an ns-3 drop are booked too (#468).
     void ConnectTraces(bench::RunContext& run, bench::Measurement& m) override {
-        if (run.transport != "tcp") m.TrackPacketFate();
+        if (run.transport == "tcp") return;
+        m.TrackPacketFate();
+        for (uint32_t i = 0; i < run.nodes.GetN(); ++i) {
+            run.nodes.Get(i)->GetObject<RoutingProtocol>()->TraceConnectWithoutContext(
+                "DataDiscard", MakeBoundCallback(&BookDiscard, &m));
+        }
     }
 
 private:

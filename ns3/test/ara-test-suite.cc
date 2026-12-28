@@ -294,6 +294,9 @@ struct ChainRun {
     swarm::core::RouterStats stats;  ///< SwarmRoutingHelper::CollectStats' aggregate
     std::string fantName;
     std::string bantName;
+    /// The DataDiscard trace (#468), a line per packet: node, reason,
+    /// destination and size from the UDP header on.
+    std::vector<std::string> discards;
 };
 
 class Chain {
@@ -355,6 +358,9 @@ public:
         for (uint32_t i = 0; i < 4; ++i) {
             Proto(nodes.Get(i))
                 ->TraceConnect("AntTx", std::to_string(i), MakeCallback(&Chain::AntTx, this));
+            Proto(nodes.Get(i))
+                ->TraceConnect("DataDiscard", std::to_string(i),
+                               MakeCallback(&Chain::DataDiscard, this));
         }
         if (observe) {
             for (uint32_t i = 0; i < 4; ++i) {
@@ -415,6 +421,14 @@ private:
         os << Simulator::Now().GetNanoSeconds() << " n" << node << " tx type=" << int{type}
            << (broadcast ? " bcast" : " ucast");
         m_run.trace.push_back(os.str());
+    }
+    void DataDiscard(std::string node, const Ipv4Header& header, Ptr<const Packet> p,
+                     ns3::ara::RoutingProtocol::DiscardReason reason) {
+        using Reason = ns3::ara::RoutingProtocol::DiscardReason;
+        std::ostringstream os;
+        os << "n" << node << (reason == Reason::Loop ? " loop" : " no-other-trail")
+           << (header.GetDestination() == m_dst ? " to n3 " : " elsewhere ") << p->GetSize();
+        m_run.discards.push_back(os.str());
     }
     void ControlTx(uint8_t, bool, uint32_t bytes) {
         ++m_run.ctlTx;
@@ -495,6 +509,7 @@ private:
         // The first packet finds no trail: it starts the discovery and is
         // dropped, not held; the rest follow the trail the BANT laid.
         NS_TEST_EXPECT_MSG_EQ(r.received, 19u, "every packet after the discovery delivered");
+        NS_TEST_EXPECT_MSG_EQ(r.discards.size(), 0u, "no packet discarded unreported (#468)");
         NS_TEST_EXPECT_MSG_EQ(r.queue0.enqueued, 1u, "one packet without a trail");
         NS_TEST_EXPECT_MSG_EQ(r.queue0.discarded, 1u, "and it was dropped at once");
         NS_TEST_EXPECT_MSG_EQ(r.queue0.released, 0u, "nothing held for later");
@@ -570,6 +585,10 @@ private:
             fantsAfter += t > 5.25 && line.find(" n0 tx type=1 bcast") != std::string::npos;
         }
         NS_TEST_EXPECT_MSG_GT(fantsAfter, 0u, "the source started a new discovery");
+        // #468: that packet ends at the source with no ns-3 drop; the trace
+        // names it, once. The later ones have no route, which ns-3 reports.
+        NS_TEST_ASSERT_MSG_EQ(r.discards.size(), 1u, "one packet discarded unreported");
+        NS_TEST_EXPECT_MSG_EQ(r.discards[0], "n0 no-other-trail to n3 72", "at the source");
     }
 };
 
@@ -616,6 +635,8 @@ private:
                               "node 0 deactivated its link to node 1, its only trail");
         NS_TEST_EXPECT_MSG_EQ(r.nextHop1, r.expect1, "node 1 keeps its trail over node 2");
         NS_TEST_EXPECT_MSG_GT(r.routeRemoves, 0u, "the observer heard the trail removed");
+        NS_TEST_ASSERT_MSG_EQ(r.discards.size(), 1u, "the refused copy, and only it (#468)");
+        NS_TEST_EXPECT_MSG_EQ(r.discards[0], "n0 loop to n3 72", "discarded where it came back");
     }
 };
 

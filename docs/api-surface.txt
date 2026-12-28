@@ -84,6 +84,7 @@ ns3/model/ara-routing-protocol.h: ns3::ara: namespace core = ::ara::core;
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: Ipv4Address NextHop(Ipv4Address dst);
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: RoutingProtocol();
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: bool PrioritizesAnts() const {...}
+ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: enum class DiscardReason : uint8_t
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: protected: Ipv4Address SelectNextHop(Ipv4Address dst, Ipv4Address src, Ipv4Address prev, Ptr<const Packet> p) override;
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: protected: bool OnDataReceived(Ptr<const Packet> p, const Ipv4Header& header, Ipv4Address prev) override;
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: protected: uint16_t ControlPort() const override {...}
@@ -98,8 +99,11 @@ ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: protected: void Sta
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: static TypeId GetTypeId();
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: static constexpr uint16_t kAraPort = 5541;
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: typedef void (*AntTxCallback)(uint8_t type, bool broadcast);
+ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: typedef void (*DataDiscardCallback)(const Ipv4Header& header, Ptr<const Packet> packet, DiscardReason reason);
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: void SetIpv4(Ptr<Ipv4> ipv4) override;
 ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol: ~RoutingProtocol() override;
+ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol::DiscardReason: Loop
+ns3/model/ara-routing-protocol.h: ns3::ara::RoutingProtocol::DiscardReason: NoOtherTrail
 ns3/helper/ara-helper.h: ns3: class AraHelper : public SwarmRoutingHelper
 ns3/helper/ara-helper.h: ns3: uint32_t InstallAntPriority(const NodeContainer& nodes);
 ns3/helper/ara-helper.h: ns3::AraHelper: AraHelper();
@@ -131,3 +135,4 @@ ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: attribute S
 ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: group Ara
 ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: parent SwarmRoutingBase
 ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: trace source AntTx: ns3::ara::RoutingProtocol::AntTxCallback
+ns3/model/ara-routing-protocol.cc: TypeId ns3::ara::RoutingProtocol: trace source DataDiscard: ns3::ara::RoutingProtocol::DataDiscardCallback

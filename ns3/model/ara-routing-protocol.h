@@ -95,6 +95,16 @@ public:
     /// An ant this node sent: (core::AntType as its wire byte, broadcast).
     typedef void (*AntTxCallback)(uint8_t type, bool broadcast);
 
+    /// Why this node discarded a data packet no ns-3 drop reports (#468).
+    enum class DiscardReason : uint8_t {
+        NoOtherTrail,  ///< sent back to this node, which has no other trail for it
+        Loop,          ///< sent back as a duplicate, DUPLICATE_ERROR ([G02] §3.2)
+    };
+    /// A data packet discarded so: its IP header, and the packet from its
+    /// transport header on.
+    typedef void (*DataDiscardCallback)(const Ipv4Header& header, Ptr<const Packet> packet,
+                                        DiscardReason reason);
+
     /// Keeps the node's Ipv4 (the base's is private), for DataAsFant's
     /// delivery at the destination (#132), then hands it to the base.
     void SetIpv4(Ptr<Ipv4> ipv4) override;
@@ -203,9 +213,10 @@ private:
     /// callback) and keeps the others held for `dst`.
     void DiscardTransit(Ipv4Address dst, uint64_t uid);
     /// Sends a packet as onRouteFailure decided: to another trail, or back to
-    /// the previous hop flagged Backtrack; nothing for a Drop.
-    void CarryOut(const core::FailureDecision& d, Ptr<const Packet> p, const Ipv4Header& header);
+    /// the previous hop flagged Backtrack; nothing, and false, for a Drop.
+    bool CarryOut(const core::FailureDecision& d, Ptr<const Packet> p, const Ipv4Header& header);
     TracedCallback<uint8_t, bool> m_antTx;
+    TracedCallback<const Ipv4Header&, Ptr<const Packet>, DiscardReason> m_dataDiscard;
 };
 
 }  // namespace ara
