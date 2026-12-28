@@ -24,6 +24,14 @@ inflated its NRL on 3.49). Both were re-run on `ns3-image.lock`'s pins
 reaches the same outcome again, so both verdicts stand and no new write-up is
 needed (each page's "Re-check on the NS3-008 AODV fix").
 
+**Drop columns.** Up to v1.0.0 the `mac` share of `# drops` counts loss events:
+a packet ARA sends again after a MAC loss can count there more than once. From
+the first release after v1.0.0 on, `mac`, `route`, `ttl` and `chan` count each
+packet once, by where it ended (#467). The recorded cells below keep the old
+count; PDR, delay and NRL never used it. The new sum stays below 100 % by the
+packets ARA discards without reporting a drop, most of them sent back to a
+source that has no other trail; `##DROPID##` counts them as `termAtNode`.
+
 | Page | What it is | Verdict |
 |---|---|---|
 | [v0.2.0 anchor](benchmarks/v0.2.0-anchor.md) | The paper's trend ([G02] §4.2), ARA minus AODV, 4 pause times × 20 paired seeds; the default and `BufferDuringDiscovery` on; the switch's A/B | **misses**: written infeasibility verdict ([#5](https://github.com/swarm-routing/ARA/issues/5)); confirmed on the shared 3.49 pins, every gate the same ([#397](https://github.com/swarm-routing/ARA/issues/397)), again on the NS3-008 AODV fix (swarm-routing/sim-tools#510) |

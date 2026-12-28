@@ -32,6 +32,12 @@ public:
         SwarmMonitorHelper().Install(run.nodes);
         InstallAntPriority(run.nodes);
     }
+    // ARA sends a packet again after a MAC loss, so it can be lost on several
+    // hops: its drops are booked per packet (its terminal fate), not per loss
+    // event (#467). UDP only, as the harness keys a packet by (flow, seq).
+    void ConnectTraces(bench::RunContext& run, bench::Measurement& m) override {
+        if (run.transport != "tcp") m.TrackPacketFate();
+    }
 
 private:
     AraHelper m_helper;
