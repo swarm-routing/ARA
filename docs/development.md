@@ -66,6 +66,8 @@ All three checkouts sit side by side; the commands below mount them as
   make core-test SWARM_CORE_DIR=/path/to/swarm-core/core
   # with plain cmake: this option in place of -DCMAKE_TOOLCHAIN_FILE, in its own build directory
   cmake -S core -B build/core-local -DCMAKE_BUILD_TYPE=Debug -DSWARM_CORE_DIR=/path/to/swarm-core/core
+  cmake --build build/core-local -j
+  ctest --test-dir build/core-local --output-on-failure --no-tests=error
   ```
 
   Nobody edits the lock or the vcpkg pins by hand: the `swarm-core / pin`
@@ -101,7 +103,9 @@ docker run --rm -v "$PWD:/src/ara:ro" -v "$PWD/../swarm-adapter-ns3:/src/swarm-a
 
 All four build `core/`, so they need `VCPKG_ROOT` exported. For a local
 swarm-core, add `SWARM_CORE_DIR=...` to a `make` command, or replace the
-toolchain option in the `cmake` one (see "Dependencies").
+toolchain option in the `cmake` one (see "Dependencies") and write
+`build/sanitized-local` for `build/sanitized`: CMake keeps the local checkout
+in a build directory's cache.
 
 | What | Command | CI |
 | --- | --- | --- |
