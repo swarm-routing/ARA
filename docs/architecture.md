@@ -60,7 +60,7 @@ From swarm-core and swarm-adapter-ns3:
 | [`swarm::core::IClock`](https://swarm-routing.github.io/swarm-core/api/classswarm_1_1core_1_1IClock.html) | **port in:** the time, for evaporation and the histories |
 | [`swarm::core::IRng`](https://swarm-routing.github.io/swarm-core/api/classswarm_1_1core_1_1IRng.html) | **port in:** every random draw; ns-3 gives it a seeded stream |
 | [`swarm::core::ITimerScheduler`](https://swarm-routing.github.io/swarm-core/api/classswarm_1_1core_1_1ITimerScheduler.html) | **port in:** the relay delay and the discovery timeout |
-| `core::Router::Sink` | **port out:** a callback that gets each ant to send |
+| `core::Router::Sink` | **port out:** a callback that gets each ant the router sends by itself, and, with `bufferDuringDiscovery`, a `DiscardPending`: drop the packets held for that destination. With `dataAsFant`, `onLocalData` returns the forward ant to its caller instead, which sends it with the data |
 | [`swarm::core::IRouterObserver`](https://swarm-routing.github.io/swarm-core/api/classswarm_1_1core_1_1IRouterObserver.html) | **port out:** what the router reports, read-only |
 | [`ns3::SwarmRoutingBase`](https://swarm-routing.github.io/swarm-adapter-ns3/api/classns3_1_1SwarmRoutingBase.html) | the base of the adapter: control sockets, the deferred queue, reports of failed sends |
 
@@ -112,7 +112,7 @@ What happens when something goes wrong, with every switch at its default:
 | The source has no trail | drops the packet and starts a discovery |
 | A relay has no trail | drops the packet |
 | A packet arrives a second time (a loop) | sends it back flagged `DuplicateError`; the hop that gets it back removes that trail |
-| The MAC gives up on a next hop | removes that trail and tries another; without one, sends the packet back flagged `Backtrack` |
+| The MAC gives up on a next hop | removes that trail and tries another; without one, a relay sends the packet back flagged `Backtrack`, and the source drops it and starts a discovery |
 | A packet comes back flagged `Backtrack` | the same, one hop earlier; at the source, without another trail, it is dropped and a discovery starts |
 | No backward ant arrives in time | sends the forward ant again if new data for that destination has come, up to `maxDiscoveryRetries` times |
 | The node shuts down or crashes | forgets every trail, history and discovery (`Router::reset`) |
@@ -124,10 +124,12 @@ The switches that change these steps are in
 
 ## Wire format
 
-One control message, the ant: 16 bytes, little-endian, its version in the first
-byte. [`wire-format.md`](wire-format.md) has the layout; the codec is in
-[`core/ara-ant.h`](../core/ara-ant.h). Data packets get no ARA header. The two
-flags travel as an ns-3 packet tag, which takes no bytes on the air.
+One control header, the ant: 16 bytes, little-endian, its version in the first
+byte. It is the whole message, except with `DataAsFant`: there a forward ant
+carries a data packet behind it. [`wire-format.md`](wire-format.md) has the layout; the codec is in
+[`core/ara-ant.h`](../core/ara-ant.h). Data packets sent on a trail get no ARA
+header. The two flags travel as an ns-3 packet tag, which takes no bytes on
+the air.
 
 ## Decisions
 

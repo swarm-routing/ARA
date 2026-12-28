@@ -20,7 +20,9 @@ Config::SetDefault("ns3::ara::RoutingProtocol::EvaporationRate", DoubleValue(0.2
 ```
 
 Set them before the simulation starts: the router is built from them once, when
-the node is initialized. An attribute refuses a value outside its range. Times
+the node is initialized. `PrioritizeAnts` must be set earlier, before
+`AraHelper::Install`, which reads it to install the priority queue: use
+`AraHelper::Set` or `Config::SetDefault`. An attribute refuses a value outside its range. Times
 are plain numbers of seconds. Without ns-3, pass a `core::Config` to
 `core::Router`'s constructor; it checks no range.
 
@@ -57,6 +59,10 @@ in [`fidelity.md`](fidelity.md#parameters).
 | `deterministicMath` ([`core/ara-config.h`](../core/ara-config.h)): use swarm-core's own `pow`, not the C library's | `bool` | `true` | none | `true`, `false` | repo choice: the same bits on every platform, [#353](https://github.com/swarm-routing/ARA/issues/353) | `DeterministicMath` |
 | `backtrackWithoutTrail` ([`core/ara-config.h`](../core/ara-config.h)): a relay without a trail sends the packet back, instead of dropping it | `bool` | `false` | none | `true`, `false` | repo choice: the papers do not say, [#282](https://github.com/swarm-routing/ARA/issues/282) | `BacktrackWithoutTrail` |
 | `PrioritizeAnts` ([`ns3/model/ara-routing-protocol.cc`](../ns3/model/ara-routing-protocol.cc)): send ants and returned data ahead of other packets; an adapter switch, installed by `AraHelper::Install` | `bool` | `false` | none | `true`, `false` | off: [#15](https://github.com/swarm-routing/ARA/issues/15); on: [Güneş & Spaniol, 2003](https://doi.org/10.1007/978-0-387-35703-4_9) §4.5, [#137](https://github.com/swarm-routing/ARA/issues/137) | `PrioritizeAnts` |
+
+The attributes also have the upper bound of their ns-3 type: 4294967295 for
+`HistoryCapacity`, `PheromoneCapacity` and `MaxDiscoveries`, 2147483647 for
+`MaxDiscoveryRetries`. They refuse a larger value.
 
 `python3 -I tools/check_configuration.py` compares the Type, Default, Range and
 Set by columns with the code; it is part of `make api-surface` and runs on every

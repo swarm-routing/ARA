@@ -25,6 +25,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORD = "docs/api-surface.txt"
 PAGE = "docs/configuration.md"
 FIELD = re.compile(r"^core/ara-config\.h: ara::core::Config: (\S+) (\w+) = (.+);$")
+FIELDS = "core/ara-config.h: ara::core::Config: "
+ATTRIBUTES = ": TypeId ns3::ara::RoutingProtocol: attribute "
 ATTRIBUTE = re.compile(
     r"^\S+: TypeId ns3::ara::RoutingProtocol: attribute (\w+): \w+Value\((.+?)\); Make(\w+)Checker(?:<\w+>)?\((.*)\)$"
 )
@@ -36,35 +38,44 @@ def allowed(kind, args):
     if kind == "Boolean":
         return "`true`, `false`"
     low, _, high = (a.strip() for a in args.partition(","))
-    text = "> 0" if low == "positive" else f">= {float(low):g}"
-    return f"{text}, <= {float(high):g}" if high else text
+    text = "> 0" if low == "positive" else f">= {number(low)}"
+    return f"{text}, <= {number(high)}" if high else text
 
 
 def number(text):
-    """A default as the page writes it: 0.010 is 0.01, 1.0 is 1."""
-    return text if text in ("true", "false") else f"{float(text):g}"
+    """A number as the page writes it: 0.010 is 0.01, 1.0 is 1; no digit is lost."""
+    if text in ("true", "false"):
+        return text
+    value = float(text)
+    return str(int(value)) if value.is_integer() else repr(value)
 
 
 def expected(record):
-    """{name: (type, default, range, attribute)} from the API record."""
-    fields, rows = {}, {}
+    """{name: (type, default, range, attribute)} from the API record, and the problems found."""
+    fields, rows, problems = {}, {}, []
     for line in record.splitlines():
         if m := FIELD.match(line):
             fields[m[2]] = (m[1].removeprefix("std::"), number(m[3]))
+        elif line.startswith(FIELDS):
+            problems.append(f"cannot read (write it `type name = value;`): {line}")
     left = dict(fields)
     for line in record.splitlines():
         if not (m := ATTRIBUTE.match(line)):
+            if ATTRIBUTES in line:
+                problems.append(f"cannot read: {line}")
             continue
         attribute, value, kind, args = m.groups()
         if value.startswith("d."):
             field = value[2:]
+            if field in rows:
+                problems.append(f"{field}: two attributes, {rows[field][3]} and {attribute}")
             rows[field] = (*fields[field], allowed(kind, args), attribute)
             left.pop(field, None)
         else:  # an adapter switch, no field of the core's
             rows[attribute] = ("bool", number(value), allowed(kind, args), attribute)
     for field, (kind, default) in left.items():
         rows[field] = (kind, default, None, None)  # no attribute: the row says `rebuild`
-    return rows
+    return rows, problems
 
 
 def table(page):
@@ -91,10 +102,11 @@ def table(page):
 
 def compare(record, page):
     """Every difference between the page's table and the record, as text."""
-    want = expected(record)
+    want, unread = expected(record)
     if not want:
-        return [f"{RECORD} names no Config field and no attribute"]
+        return [f"{RECORD} names no Config field and no attribute", *unread]
     rows, problems = table(page)
+    problems += unread
     problems += [f"{n}: in the code, no row" for n in sorted(want.keys() - rows.keys())]
     problems += [f"{n}: a row, not in the code" for n in sorted(rows.keys() - want.keys())]
     for name in sorted(want.keys() & rows.keys()):
@@ -154,6 +166,13 @@ def self_test():
         ("no table", "# C\n", 4 + 1),
     ]
     failed = [name for name, page, n in cases if len(compare(record, page)) != n]
+    records = [
+        ("a default that differs in the eighth digit", record.replace("rate = 0.1;", "rate = 0.10000001;")),
+        ("a field it cannot read", record + FIELDS + "bool extra{false};\n"),
+        ("an attribute it cannot read", record + "x.cc" + ATTRIBUTES + "Extra: StringValue(x)\n"),
+        ("two attributes for one field", record.splitlines()[3].replace("Rate", "ARate", 1) + "\n" + record),
+    ]
+    failed += [name for name, changed in records if len(compare(changed, good)) != 1]
     failed += ["an empty record"] if len(compare("", good)) != 1 else []
     print(f"self-test: FAIL: {', '.join(failed)}" if failed else "self-test: ok")
     return 1 if failed else 0
