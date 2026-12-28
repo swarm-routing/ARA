@@ -50,3 +50,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           TITLE: ${{ github.event.pull_request.title }}
         run: python3 -I tools/api_surface.py check --base "$BASE_SHA" --title "$TITLE"
+      - name: docs/configuration.md matches the record (#470)
+        run: |
+          python3 -I tools/check_configuration.py --self-test
+          python3 -I tools/check_configuration.py
