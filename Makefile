@@ -65,9 +65,11 @@ swarm-adapter:  # SWARM_ADAPTER_NS3, cloned at SWARM_ADAPTER_REF (ns3.yml's tag)
 headers: org-tools swarm-core ## licence headers (org rule 1)
 	"$(ORG_DIR)/tools/checks/check-headers.sh" --dual core/ --dual tools/ --core core/ --core-dep "$(SWARM_CORE_SRC)/core" .
 
-api-surface: ## the API record (docs/api-surface.txt) matches the source; `python3 -I tools/api_surface.py generate` rewrites it
+api-surface: ## the API record (docs/api-surface.txt) matches the source, and docs/configuration.md the record; `python3 -I tools/api_surface.py generate` rewrites it
 	python3 -I tools/api_surface.py --self-test
 	python3 -I tools/api_surface.py check
+	python3 -I tools/check_configuration.py --self-test
+	python3 -I tools/check_configuration.py
 
 check: lint test headers org-sync-check api-surface ## everything CI gates on
 

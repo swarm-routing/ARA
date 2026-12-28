@@ -97,13 +97,15 @@ docker run --rm -v "$PWD:/src/ara:ro" -v "$PWD/../swarm-adapter-ns3:/src/swarm-a
     swarm-core=/src/swarm-adapter-ns3 ara=/src/ara/ns3
 ```
 
-Every value with its source: [docs/fidelity.md](docs/fidelity.md).
+Every parameter, with its default and source: [docs/configuration.md](docs/configuration.md).
 
 ## Documentation
 
 | Page | What it answers |
 |---|---|
 | [docs/README.md](docs/README.md) | The map of the pages. |
+| [docs/architecture.md](docs/architecture.md) | The layers, the classes, and a packet's way through them. |
+| [docs/configuration.md](docs/configuration.md) | Every parameter: default, unit, range, source. |
 | [docs/fidelity.md](docs/fidelity.md) | What matches the papers, every deviation, every value. |
 | [docs/benchmarks.md](docs/benchmarks.md) | Each registered run and its verdict. |
 | [docs/wire-format.md](docs/wire-format.md) | The ant header, byte by byte. |
@@ -159,7 +161,7 @@ What is planned and in progress here: the issues labelled [`epic`](https://githu
 
 | Epic | Status | Sub-issues closed |
 |------|--------|-------------------|
-| [#173](https://github.com/swarm-routing/ARA/issues/173) developer experience: a newcomer can build, test and contribute from the docs alone | In progress | 2 / 3 |
+| [#173](https://github.com/swarm-routing/ARA/issues/173) developer experience: a newcomer can build, test and contribute from the docs alone | In progress | 2 / 4 |
 
 <details><summary>Closed: 1 epic</summary>
 
