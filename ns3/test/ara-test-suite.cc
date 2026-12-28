@@ -1283,7 +1283,7 @@ private:
         std::map<std::string, uint32_t> downs;
         for (const std::string flag : {"", "LazyDecay", "DataAsFant"}) {
             for (const std::string on :
-                 {"RouteChanged", "DataDecision", "ControlTx", "ControlRx"}) {
+                 {"RouteChanged", "DataDecision", "ControlTx", "ControlRx", "StateSize", "AntTx"}) {
                 for (const uint32_t node : {0u, 1u, 3u}) {  // source, relay, destination
                     for (const uint32_t report : {1u, 5u}) {
                         const Case c{on, node, report, report == 1 ? 0.0 : 0.5, flag};
@@ -1299,7 +1299,7 @@ private:
                 }
             }
         }
-        NS_TEST_EXPECT_MSG_EQ(downs.size(), 4u, "every trace source took a node down");
+        NS_TEST_EXPECT_MSG_EQ(downs.size(), 6u, "every trace source took a node down");
     }
 
     void Run(const Case& c) {
@@ -1358,6 +1358,12 @@ private:
             p->TraceConnectWithoutContext(c.on,
                                           Callback<void, uint8_t, bool, uint32_t>(
                                               [report](uint8_t, bool, uint32_t) { report(); }));
+        } else if (c.on == "StateSize") {
+            p->TraceConnectWithoutContext(c.on, Callback<void, uint32_t, uint32_t>(
+                                                    [report](uint32_t, uint32_t) { report(); }));
+        } else if (c.on == "AntTx") {
+            p->TraceConnectWithoutContext(
+                c.on, Callback<void, uint8_t, bool>([report](uint8_t, bool) { report(); }));
         } else {
             p->TraceConnectWithoutContext(
                 c.on, Callback<void, uint8_t, uint32_t>([report](uint8_t, uint32_t) { report(); }));

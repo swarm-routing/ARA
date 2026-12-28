@@ -258,11 +258,15 @@ namespace {
 /// Logs route changes and, on the first removal, calls `back` once.
 struct CallsBack : swarm::core::IRouterObserver {
     std::vector<std::string> removed;
-    std::function<void()> back;
+    std::function<void()> back;    ///< run once, at the first removal
+    std::function<void()> onSend;  ///< run once, at the first ant sent
+    std::function<void()> onAdd;   ///< run once, at the first trail added
     void onRouteChanged(NodeAddress dest, NodeAddress nextHop, bool added) override {
-        if (added) return;
-        removed.push_back(std::to_string(dest) + " " + std::to_string(nextHop));
-        if (auto call = std::exchange(back, nullptr)) call();
+        if (!added) removed.push_back(std::to_string(dest) + " " + std::to_string(nextHop));
+        if (auto call = std::exchange(added ? onAdd : back, nullptr)) call();
+    }
+    void onControlSent(std::uint8_t, bool, std::uint32_t) override {
+        if (auto call = std::exchange(onSend, nullptr)) call();
     }
 };
 
@@ -350,6 +354,39 @@ void TestObserverMayCallBack(Checker& c) {
         c.check(seen.removed == Lines{"1 5"}, "timeout: the old trail expires in it");
         c.check(h.router.nextHop(9) == 7 && fants == 1,
                 "timeout: a discovery answered from the report sends no retry");
+    }
+    {
+        // a discovery's FANT, first and retried: the call back resets the router
+        for (const bool retry : {false, true}) {
+            Harness h(50);
+            CallsBack seen;
+            if (retry) {
+                h.router.onLocalData(9);
+                h.router.onLocalData(9);  // the source keeps sending
+            }
+            h.router.setObserver(&seen);
+            seen.onSend = [&] { h.router.reset(); };
+            retry ? h.events.advance(Config{}.discoveryTimeout + 0.1)
+                  : (void)h.router.onLocalData(9);
+            c.check(!seen.onSend, "FANT: reported");
+            c.check(h.events.pending() == 0, "FANT: a reset from its report leaves no timer");
+        }
+    }
+    {
+        // the call back takes the observer away: nothing is told after it
+        for (const bool added : {false, true}) {
+            Harness h(50);
+            CallsBack seen;
+            if (!added) lay(h, 1, 5, 1);
+            h.router.setObserver(&seen);
+            (added ? seen.onAdd : seen.back) = [&] { h.router.setObserver(nullptr); };
+            if (added) {
+                lay(h, 1, 5, 1);
+            } else {
+                h.router.onRouteFailure(DataKey{50, 1, 0, 1}, 5, 50);
+            }
+            c.check(!seen.back && !seen.onAdd, "detached: from a report");
+        }
     }
 }
 

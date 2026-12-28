@@ -136,7 +136,7 @@ void Router::age() {
     if (table_.evaporate(retain, config_.expiryThreshold) == 0) expiring_.clear();
     lastAged_ = now;
     reportRemoved();
-    if (observer_) reportState();
+    reportState();
 }
 
 // The observer may call back into the router, which can age or reset again
@@ -191,7 +191,7 @@ void Router::ageRow(NodeAddress dest) {
     if (table_.row(dest).empty()) rowAged_.erase(dest);
     if (expiring_.empty()) return;
     reportRemoved();  // the row is done: a call back may age, raise or drop trails
-    if (observer_) reportState();
+    reportState();
 }
 
 bool Router::reclaim() {
@@ -237,7 +237,7 @@ void Router::reset() {
     lastAged_ = clock_.now();
     if (observer_) {
         reportRemoved();
-        if (observer_) reportState();
+        reportState();
     }
 }
 
@@ -259,6 +259,7 @@ void Router::trailWritten(NodeAddress dest, NodeAddress over, bool existed) {
 }
 
 void Router::reportState() {
+    if (!observer_) return;  // none, or the report before took it away
     if (reportedEntries_ && *reportedEntries_ == table_.size()) return;
     reportedEntries_ = table_.size();
     observer_->onStateSize(static_cast<std::uint32_t>(table_.size()),
@@ -558,12 +559,14 @@ void Router::sendFant(NodeAddress dest, std::uint32_t sequence) {
 
 // Fidelity "Discovery retry timeout and count": 2.8 s, doubled per retry.
 void Router::scheduleTimeout(NodeAddress dest, std::uint32_t sequence, int retries) {
+    // A call back from the FANT may have reset the router: nothing to time then.
+    const auto it = discoveries_.find(dest);
+    if (it == discoveries_.end() || it->second.sequence != sequence) return;
     Time wait = config_.discoveryTimeout;
     for (int i = 0; i < retries; ++i)
         wait *= 2.0;
-    const swarm::core::TimerHandle timer =
+    it->second.timer =
         timers_.scheduleCancellable(wait, [this, dest, sequence] { onTimeout(dest, sequence); });
-    if (auto it = discoveries_.find(dest); it != discoveries_.end()) it->second.timer = timer;
 }
 
 // A relay scheduled before a reset() (a crash, #287) is not sent: it carries
