@@ -111,6 +111,7 @@ in a build directory's cache.
 | --- | --- | --- |
 | `core/` unit tests | `make core-test` | `core` (core.yml) |
 | `core/` under ASan + UBSan | `cmake -S core -B build/sanitized -DCMAKE_BUILD_TYPE=Debug -DARA_CORE_SANITIZE=ON -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" && cmake --build build/sanitized -j && ctest --test-dir build/sanitized --output-on-failure --no-tests=error` | `core` |
+| `core/` as its vcpkg port is built, Release with `-fPIC` | `cmake -S core -B build/release -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS=-fPIC -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" && cmake --build build/release -j && ctest --test-dir build/release --output-on-failure --no-tests=error` | `core` |
 | `core/` tests, then the ns-3 suites (`test.py -s ara` and swarm-core's), strict warnings as errors | `make test` | `ci / ns-latest debug` |
 | the same on the sanitized image | `make test NS3_IMAGE=ghcr.io/swarm-routing/ns3-dev:latest-sanitized` | `ci / ns-latest sanitized` |
 
@@ -198,7 +199,7 @@ Where clang-format 18 has another name (Homebrew's `llvm@18`, say), pass it:
 
 | Workflow | Job (check name) | What it checks | Required |
 | --- | --- | --- | --- |
-| `core.yml` | `core` | `core/` alone: debug with strict warnings, ASan + UBSan, the `ara-core` CMake package, the benchmark scripts' self-tests, clang-format | yes |
+| `core.yml` | `core` | `core/` alone: debug with strict warnings, Release with `-fPIC`, ASan + UBSan, the `ara-core` CMake package, the benchmark scripts' self-tests, clang-format | yes |
 | `ns3.yml` | `ci / ns-latest debug`, `ci / ns-latest sanitized` | the module builds with strict warnings on the swarm-core and sim-tools releases, the test suites pass, the delivery smoke, determinism | yes |
 | `ns3.yml` | `ci / format` | clang-format-18 on every `.h`/`.cc` | yes |
 | `licence.yml` | `headers / licence` | licence headers; `core/` includes nothing outside the standard library and swarm-core's `core/` at the pinned commit | yes |
